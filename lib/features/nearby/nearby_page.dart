@@ -557,7 +557,7 @@ class _NearbyPageState extends ConsumerState<NearbyPage> with TickerProviderStat
             ),
             const SizedBox(width: 30),
             _TabButton(
-              text: 'Flash Connect',
+              text: 'Flash Connect...',
               isActive: _showNearYou,
               onTap: () => setState(() => _showNearYou = true),
               isDarkMode: isDarkMode,
@@ -585,7 +585,7 @@ class _NearbyPageState extends ConsumerState<NearbyPage> with TickerProviderStat
             ),
             const SizedBox(height: 20),
             Text(
-              'Flash Connect',
+              'Flash Connect...',
               style: TextStyle(
                 color: Colors.orange[800],
                 fontSize: 24,
