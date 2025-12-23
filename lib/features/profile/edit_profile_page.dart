@@ -5,8 +5,6 @@ import 'dart:io';
 import '../../core/models/user_profile.dart';
 import '../../core/providers.dart';
 
-// ... (Keep ProfilePreviewWidget and ImageGalleryScreen classes exactly as they are)
-// ProfilePreviewWidget class
 class ProfilePreviewWidget extends StatelessWidget {
   final UserProfile user;
 
@@ -423,35 +421,34 @@ class ProfilePreviewWidget extends StatelessWidget {
 
   Widget _buildDetailItem(String label, String value) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 80,
-            child: Text(
-              label,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: Colors.grey[600],
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: 80,
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.grey[600],
+                ),
               ),
             ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              value,
-              style: const TextStyle(
-                fontSize: 14,
-                color: Colors.black87,
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                value,
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: Colors.black87,
+                ),
               ),
             ),
-          ),
-        ],
-      ),
-    );
-  }
+          ],
+        ));
+    }
 
   Widget _buildLifestyleChip(String category, String value) {
     return Container(
@@ -485,7 +482,6 @@ class ProfilePreviewWidget extends StatelessWidget {
   }
 }
 
-// ImageGalleryScreen class
 class ImageGalleryScreen extends StatefulWidget {
   final UserProfile user;
   final int initialIndex;
@@ -779,8 +775,6 @@ class _ImageGalleryScreenState extends State<ImageGalleryScreen> {
   }
 }
 
-// UPDATED EditProfilePage class with section navigation
-// UPDATED EditProfilePage class with section navigation
 class EditProfilePage extends ConsumerStatefulWidget {
   final UserProfile user;
   final String? scrollToSection;
@@ -804,49 +798,312 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
   late TextEditingController _companyController;
   late TextEditingController _educationController;
   late TextEditingController _locationController;
+  late TextEditingController _heightController;
+  late TextEditingController _universityController;
+  late TextEditingController _fieldOfStudyController;
+  late TextEditingController _industryController;
+  late TextEditingController _hometownController;
+  late TextEditingController _genderController;
+  late TextEditingController _customPronounController;
 
   List<String> _photos = [];
 
-  // Lifestyle options
+  // About Me Prompts
+  Map<String, String> _aboutMePrompts = {
+    'perfect_love_story': '',
+    'cherished_feeling': '',
+    'romantic_gesture': '',
+    'love_language_emojis': '',
+    'future_together': '',
+    'spirit_animal': '',
+    'friend_group_role': '',
+    'world_color': '',
+    'signature_dance': '',
+    'spontaneous_thing': '',
+    'self_care_sunday': '',
+    'good_mood_song': '',
+    'binge_watching': '',
+    'ideal_friday': '',
+    'heart_happy': '',
+    'embarrassing_moment': '',
+    'weird_talent': '',
+    'judge_you_if': '',
+    'grown_up_quirk': '',
+    'guilty_pleasure': '',
+  };
+
+  // Passions & Interests
+  List<String> _selectedInterests = [];
+
+  // Relationship Goals
+  String? _selectedRelationshipGoal;
+
+  // Pronouns
+  String? _selectedPronoun;
+  bool _customPronoun = false;
+
+  // Basic Info
+  String? _selectedRelationshipType;
+
+  // Languages
+  List<String> _selectedLanguages = [];
+
+  // Personality & Lifestyle
+  String? _selectedZodiac;
+  String? _selectedEducationLevel;
+  String? _selectedFamilyPlans;
+  String? _selectedPersonalityType;
+  String? _selectedCommunicationStyle;
+  String? _selectedLoveLanguage;
+
+  // Lifestyle
   String? _selectedPet;
   String? _selectedDrinking;
   String? _selectedSmoking;
   String? _selectedWorkout;
   String? _selectedDiet;
-  String? _selectedSleep;
   String? _selectedSocialMedia;
+  String? _selectedSleep;
 
-  // Additional details
-  List<String> _askMeAbout = [];
-  List<String> _interests = [];
+  // Quick Facts
+  String? _selectedWeekendActivity;
+  String? _selectedPhoneHabit;
 
-  // Section keys for scrolling
-  final GlobalKey _photosSectionKey = GlobalKey();
-  final GlobalKey _bioSectionKey = GlobalKey();
-  final GlobalKey _professionSectionKey = GlobalKey();
-  final GlobalKey _interestsSectionKey = GlobalKey();
+  // Sexual Orientation
+  List<String> _selectedOrientations = [];
 
-  // Expanded states for each section - ALL COLLAPSED BY DEFAULT
-  bool _basicInfoExpanded = false;
+  // Expanded states
   bool _photosExpanded = false;
+  bool _aboutMeExpanded = false;
+  bool _passionsExpanded = false;
+  bool _relationshipGoalsExpanded = false;
+  bool _basicInfoExpanded = false;
+  bool _personalityExpanded = false;
   bool _lifestyleExpanded = false;
-  bool _educationExpanded = false;
-  bool _interestsExpanded = false;
-  bool _professionExpanded = false;
+  bool _quickFactsExpanded = false;
+  bool _careerExpanded = false;
+  bool _identityExpanded = false;
 
-  final List<String> _petOptions = ['Dog', 'Cat', 'Reptile', 'Amphibian', 'Bird', 'Fish', 'Don\'t have, but love', 'Other', 'Turtle', 'Hamster', 'Rabbit', 'Pet-free', 'All the pets', 'Want a pet', 'Allergic to pets'];
-  final List<String> _drinkingOptions = ['Not for me', 'Newly teetotal', 'Sober curious', 'On special occasions', 'Socially, at the weekend', 'Most nights'];
-  final List<String> _smokingOptions = ['Social smoker', 'Smoker when drinking', 'Non-smoker', 'Smoker', 'Trying to quit'];
-  final List<String> _workoutOptions = ['Never', 'Rarely', 'Sometimes', 'Often', 'Everyday'];
-  final List<String> _dietOptions = ['Vegetarian', 'Vegan', 'Pescatarian', 'Keto', 'Gluten-free', 'No restrictions', 'Other'];
-  final List<String> _sleepOptions = ['Early bird', 'Night owl', 'Flexible', 'Insomniac'];
-  final List<String> _socialMediaOptions = ['Instagram', 'Twitter', 'Facebook', 'TikTok', 'Snapchat', 'LinkedIn', 'None'];
-  final List<String> _askMeAboutOptions = ['Travel stories', 'Book recommendations', 'Music taste', 'Career advice', 'Fitness tips', 'Food preferences', 'Life goals'];
-  final List<String> _interestOptions = ['Music', 'Travel', 'Sports', 'Art', 'Technology', 'Food', 'Fitness', 'Reading', 'Gaming', 'Photography'];
+  // Options
+  final List<String> _relationshipGoalOptions = [
+    '💍 Long-term partner',
+    '💑 Long-term, open to short',
+    '💞 Short-term, open to long',
+    '🎉 Short-term fun',
+    '👥 New friends',
+    '🤔 Still figuring it out'
+  ];
+
+  final List<String> _pronounOptions = [
+    'She/Her',
+    'He/Him',
+    'They/Them',
+    'Xe/Xem',
+    'Fae/Faer',
+    'E/Em',
+    'Ze/Hir'
+  ];
+
+  final List<String> _relationshipTypeOptions = [
+    '💑 Monogamy',
+    '💕 Ethical non-monogamy',
+    '❤️ Polyamory',
+    '🔍 Open to exploring'
+  ];
+
+  final List<String> _languageOptions = [
+    'English', 'Spanish', 'French', 'German', 'Mandarin', 'Hindi',
+    'Arabic', 'Japanese', 'Portuguese', 'Russian', 'Italian', 'Korean',
+    'Turkish', 'Dutch', 'Polish', 'Ukrainian', 'Greek', 'Hebrew',
+    'Swedish', 'Norwegian', 'Danish', 'Finnish', 'Czech', 'Hungarian'
+  ];
+
+  final List<String> _zodiacOptions = [
+    '♑ Capricorn', '♒ Aquarius', '♓ Pisces', '♈ Aries', '♉ Taurus',
+    '♊ Gemini', '♋ Cancer', '♌ Leo', '♍ Virgo', '♎ Libra', '♏ Scorpio', '♐ Sagittarius'
+  ];
+
+  final List<String> _educationLevelOptions = [
+    '🎓 Bachelor degree', '🏫 At university', '📚 High school', '🎓 PhD',
+    '💼 Graduate programme', '🎓 Master degree', '🔧 Trade school'
+  ];
+
+  final List<String> _familyPlansOptions = [
+    '👶 Want children', '❌ Don\'t want children',
+    '👨‍👩‍👧‍👦 Have children, want more', '👨‍👩‍👧‍👦 Have children, don\'t want more',
+    '🤔 Not sure yet'
+  ];
+
+  final List<String> _personalityTypeOptions = [
+    '🧠 INTJ - The Architect', '💭 INTP - The Thinker', '👔 ENTJ - The Commander',
+    '💡 ENTP - The Debater', '🌟 INFJ - The Advocate', '💫 INFP - The Mediator',
+    '🤝 ENFJ - The Protagonist', '🎉 ENFP - The Campaigner', '📊 ISTJ - The Logistician',
+    '🛡️ ISFJ - The Defender', '🏢 ESTJ - The Executive', '🏠 ESFJ - The Consul',
+    '🛠️ ISTP - The Virtuoso', '🎨 ISFP - The Adventurer', '🎯 ESTP - The Entrepreneur',
+    '🎭 ESFP - The Entertainer'
+  ];
+
+  final List<String> _communicationStyleOptions = [
+    '💬 All-day texter', '📱 Big time texter', '📞 Phone caller', '📹 Video chatter',
+    '🐌 Slow responder', '❌ Bad texter', '👥 Better in person'
+  ];
+
+  final List<String> _loveLanguageOptions = [
+    '💝 Thoughtful gestures', '🎁 Presents', '✋ Physical touch',
+    '💕 Compliments', '⏰ Quality time'
+  ];
+
+  final List<String> _petOptions = [
+    '🐶 Dog lover', '🐱 Cat lover', '🦎 Reptile owner', '🐸 Amphibian fan',
+    '🐦 Bird owner', '🐠 Fish keeper', '❤️ Don\'t have but love', '🐹 Other pets',
+    '🐢 Turtle owner', '🐹 Hamster fan', '🐰 Rabbit owner', '🚫 Pet-free',
+    '🐾 All the pets', '💭 Want a pet', '🤧 Allergic to pets'
+  ];
+
+  final List<String> _drinkingOptions = [
+    '🚫 Not for me', '💧 Newly teetotal', '🧐 Sober curious', '🎉 Special occasions',
+    '🍻 Weekend social', '🍷 Most nights'
+  ];
+
+  final List<String> _smokingOptions = [
+    '🎉 Social smoker', '🍻 Smoker when drinking', '🚭 Non-smoker',
+    '🚬 Smoker', '🛑 Trying to quit'
+  ];
+
+  final List<String> _workoutOptions = [
+    '💪 Every day', '🏃‍♀️ Often', '🏋️ Sometimes', '🛌 Never'
+  ];
+
+  final List<String> _dietOptions = [
+    '🌱 Vegan', '🥬 Vegetarian', '🐟 Pescatarian', '✡️ Kosher', '☪️ Halal',
+    '🥩 Carnivore', '🍖 Omnivore', '🍽️ Other'
+  ];
+
+  final List<String> _socialMediaOptions = [
+    '📱 Influencer status', '💬 Socially active', '🌲 Off the grid', '👀 Passive scroller'
+  ];
+
+  final List<String> _sleepOptions = [
+    '🌅 Early bird', '🌙 Night owl', '🔄 It varies'
+  ];
+
+  final List<String> _weekendActivityOptions = [
+    '🔋 Recharging', '🎉 Socializing', '🏠 Home time', '🌍 Adventures'
+  ];
+
+  final List<String> _phoneHabitOptions = [
+    '⚡ Quick replier', '🐌 Forget to reply', '📵 Digital detox', '💬 Chatty texter'
+  ];
+
+  final List<String> _orientationOptions = [
+    'Straight', 'Gay', 'Lesbian', 'Bisexual', 'Pansexual', 'Asexual',
+    'Demisexual', 'Queer', 'Questioning'
+  ];
+
+  // All interests categorized
+  final Map<String, List<String>> _interestCategories = {
+    'Arts & Creativity': [
+      '✍️ Writing & Poetry', '👟 Sneaker Culture', '🖼️ Digital Art', '📸 Photography',
+      '🎭 Theater & Drama', '👗 Vintage Fashion', '💰 Investing & Finance', '🎤 Singing & Vocals',
+      '🌐 Language Exchange', '📖 Literature', '🎨 Painting & Drawing', '🔄 Upcycling Crafts',
+      '🚀 Entrepreneurship', '🎶 Acapella Groups', '🎹 Musical Instruments', '✍️ Songwriting',
+      '💃 Dancing', '🌍 Cultural Exchange', '🏠 Real Estate', '✏️ Sketching', '📝 Blogging',
+      '👔 Fashion Design', '🔨 DIY Projects'
+    ],
+    'Fandom Worlds': [
+      '📺 90s Nostalgia', '🎪 Comic Conventions', '⚡ Harry Potter Universe', '🏀 NBA Basketball',
+      '⚾ MLB Baseball', '🐉 Dungeons & Dragons', '📖 Manga Series', '🦸 Marvel Universe', '🏰 Disney Magic'
+    ],
+    'Food & Drink Culture': [
+      '🍜 Maggi Noodles', '🍚 Biryanis', '🍣 Sushi Making', '🍽️ Food Exploration',
+      '🚶‍♀️ Food Tours', '🍹 Mocktail Mixing', '🍰 Sweet Treats', '🥞 Weekend Brunch',
+      '🍓 Açaí Bowls', '🚥 Street Food', '🌱 Plant-Based Living', '🧋 Boba Tea',
+      '🍸 Cocktail Crafting', '🍦 Ice Cream Tasting', '☕ Coffee Culture', '🍜 Pho Noodles',
+      '🍷 Wine Tasting', '🍜 Ramen Bars', '🥘 Korean BBQ', '🍖 BBQ Grilling', '🍺 Craft Beer',
+      '🫖 Tea Ceremonies'
+    ],
+    'Gaming Universe': [
+      '🎲 Ludo Classics', '🎮 PlayStation Gaming', '🏆 E-Sports', '🎯 Fortnite Battles',
+      '🎮 Xbox Universe', '⚔️ League of Legends', '🕹️ Nintendo Switch', '👻 Among Us',
+      '🎮 Retro Atari', '🧩 Roblox World'
+    ],
+    'Social & Nightlife': [
+      '🎪 Music Festivals', '😂 Stand-up Comedy', '🚪 Escape Rooms', '🍸 Cocktail Bars',
+      '🛍️ Thrifting Finds', '🏛️ Museum Hopping', '💃 Rave Culture', '🎬 Drive-in Movies',
+      '🎭 Musical Theater', '☕ Cafe Crawls', '🐠 Aquarium Visits', '🕺 Nightclubbing',
+      '🖼️ Art Exhibitions', '🛒 Shopping Sprees', '🚗 Car Meets', '❓ Pub Quizzes',
+      '🍻 Happy Hours', '🎤 Karaoke Nights', '🏠 House Parties', '🎭 Theater Shows',
+      '💨 Shisha Lounges', '🛼 Roller Skating', '🎵 Live Music', '🍻 Bar Hopping',
+      '🎳 Bowling Nights', '🏍️ Motorcycle Rides', '🎉 Party Life', '🌃 Nightlife',
+      '🖼️ Art Galleries', '🎬 Film Festivals', '🍺 Local Pubs', '🎵 Concert Going',
+      '🏘️ Town Festivals'
+    ],
+    'Music Genres': [
+      '💃 Bhangra Beats', '🌟 K-Pop World', '✝️ Gospel Music', '🎸 Band Culture',
+      '🤘 Rock Music', '🎵 Soul Sounds', '🎤 Pop Hits', '🎸 Punk Rock', '🎤 Rap Music',
+      '🌾 Folk Music', '💃 Latin Rhythms', '🎵 Alternative Music', '🎛️ Techno Beats',
+      '🎷 Jazz Clubs', '🏠 House Music', '⚡ EDM Scene', '🎶 R&B Vibes', '🎵 Indie Music',
+      '🎭 Opera Nights', '🤘 Heavy Metal', '🕺 Funk Grooves', '💃 Reggaeton', '🤠 Country Music',
+      '🎤 Hip Hop Culture', '🌸 J-Pop World', '⚡ Electronic Music', '🎵 Grime Scene',
+      '🇬🇧 90s Britpop', '🎵 Trap Music'
+    ],
+    'Outdoor Adventures': [
+      '🚗 Road Trips', '🚣 Rowing', '🤿 Diving', '🚤 Jet Skiing', '🚶‍♀️ Walking Tours',
+      '🌳 Nature Walks', '♨️ Hot Springs', '🐕 Dog Walking', '⛷️ Skiing', '🛶 Canoeing',
+      '🏂 Snowboarding', '🛋️ Couchsurfing', '🤿 Free Diving', '✈️ Travel', '🏄 Paddle Boarding',
+      '🏄 Surfing', '🏖️ Beach Bars', '🪂 Paragliding', '⛵ Sailing', '🥾 Hiking',
+      '⛰️ Mountain Climbing', '🎣 Fishing', '⛺ Camping', '🌲 Outdoor Life', '🧺 Picnicking'
+    ],
+    'Digital & Content': [
+      '📱 Instagram', '🐦 X (Twitter)', '🎵 SoundCloud', '📌 Pinterest', '🎧 Spotify',
+      '📱 Social Media', '🎥 Vlogging', '🎬 YouTube', '🕶️ Virtual Reality', '😂 Memes',
+      '🌐 Metaverse', '🎙️ Podcasts', '📱 TikTok', '🎮 Twitch', '📺 Netflix'
+    ],
+    'Sports & Fitness': [
+      '💪 Freeletics', '🏏 Cricket', '🏒 Ice Hockey', '🎯 Sports Shooting', '🏃‍♀️ Athletics',
+      '⚽ Sports Fan', '🚶‍♀️ Walking', '🏖️ Beach Sports', '🏋️ Fitness Classes', '⛸️ Skating',
+      '🏉 Rugby', '🥊 Boxing', '🏸 Badminton', '🧘 Pilates', '📣 Cheerleading',
+      '💃 Pole Dancing', '🏎️ Car Racing', '🏍️ Motor Sports', '🏃‍♀️ Jogging', '⚽ Football',
+      '🎾 Tennis', '🛹 Skateboarding', '🤸 Gymnastics', '🏑 Hockey', '🏀 Basketball',
+      '🏃‍♀️ Running', '🏋️ Gym Life', '🏋️ Weightlifting', '🤼 Wrestling', '🏃‍♀️ Marathon',
+      '🥋 Martial Arts', '🏐 Volleyball', '🏓 Paddle Sports', '🐎 Equestrian', '⚽ Soccer',
+      '⚾ Baseball', '🏹 Archery', '💪 Crossfit', '🧗 Climbing', '🚴 Cycling', '🏊 Swimming',
+      '🏓 Table Tennis', '💪 Working Out'
+    ],
+    'Home & Relaxation': [
+      '📚 Reading', '📺 Binge-Watching', '🏠 Home Workouts', '❓ Trivia Games', '🍳 Cooking',
+      '🎮 Online Gaming', '🛒 Online Shopping', '🌿 Gardening', '🎲 Board Games', '🍪 Baking'
+    ],
+    'Entertainment': [
+      '💥 Action Movies', '🎬 Animated Films', '🕵️ Crime Shows', '🎭 Drama Series',
+      '🧙 Fantasy Movies', '📹 Documentaries', '🎞️ Indie Films', '📺 Reality TV',
+      '💕 Rom-Coms', '🏈 Sports Shows', '😱 Thriller Films', '🇰🇷 K-Dramas', '👻 Horror Movies',
+      '🇮🇳 Bollywood', '🎥 Movie Buff', '🚀 Sci-Fi', '🇯🇵 Anime', '😄 Comedy'
+    ],
+    'Values & Beliefs': [
+      '✊ Activism', '🧠 Mental Health', '🗳️ Voter Rights', '🌍 Climate Change',
+      '🏳️‍🌈 LGBTQIA+ Rights', '♀️ Feminism', '✊️ Black Lives Matter', '🤝 Inclusivity',
+      '🌐 Human Rights', '📈 Social Development', '🤲 Volunteering', '🌱 Environmentalism',
+      '☮️ World Peace', '🏳️‍🌈 Pride', '👦 Youth Empowerment', '⚖️ Equality', '🏛️ Politics',
+      '♿ Disability Rights'
+    ],
+    'Wellness & Self-Care': [
+      '💖 Self Love', '🆕 Trying New Things', '🔮 Tarot Cards', '💆 Spa Days', '🛁 Self Care',
+      '📈 Self Development', '🧘 Meditation', '✨ Skincare', '💄 Makeup Art', '♈ Astrology',
+      '🧠 Mindfulness', '🧖 Sauna Sessions', '🏃 Active Lifestyle', '🧘 Yoga Practice'
+    ],
+  };
 
   @override
   void initState() {
     super.initState();
+    _initializeControllers();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _scrollToSection();
+    });
+  }
+
+  void _initializeControllers() {
     _nameController = TextEditingController(text: widget.user.name);
     _ageController = TextEditingController(text: widget.user.age.toString());
     _bioController = TextEditingController(text: widget.user.bio ?? '');
@@ -854,58 +1111,25 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
     _companyController = TextEditingController(text: widget.user.company ?? '');
     _educationController = TextEditingController(text: widget.user.education ?? '');
     _locationController = TextEditingController(text: widget.user.location ?? '');
-    _photos = List.from(widget.user.photos);
-    _interests = List.from(widget.user.interests);
+    _heightController = TextEditingController();
+    _universityController = TextEditingController();
+    _fieldOfStudyController = TextEditingController();
+    _industryController = TextEditingController();
+    _hometownController = TextEditingController();
+    _genderController = TextEditingController();
+    _customPronounController = TextEditingController();
 
-    // Auto-expand and scroll to specific section if provided
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _scrollToSection();
-    });
+    _photos = List.from(widget.user.photos);
+    _selectedInterests = List.from(widget.user.interests);
   }
 
   void _scrollToSection() {
-    if (widget.scrollToSection != null) {
-      GlobalKey? targetKey;
-      bool shouldExpand = false;
-
-      switch (widget.scrollToSection) {
-        case 'photos':
-          targetKey = _photosSectionKey;
-          shouldExpand = true;
-          setState(() => _photosExpanded = true);
-          break;
-        case 'bio':
-          targetKey = _bioSectionKey;
-          shouldExpand = true;
-          setState(() => _interestsExpanded = true);
-          break;
-        case 'profession':
-          targetKey = _professionSectionKey;
-          shouldExpand = true;
-          setState(() => _professionExpanded = true);
-          break;
-        case 'interests':
-          targetKey = _interestsSectionKey;
-          shouldExpand = true;
-          setState(() => _interestsExpanded = true);
-          break;
-      }
-
-      if (targetKey != null && shouldExpand) {
-        final context = targetKey.currentContext;
-        if (context != null) {
-          Scrollable.ensureVisible(
-            context,
-            duration: const Duration(milliseconds: 500),
-            curve: Curves.easeInOut,
-          );
-        }
-      }
-    }
+    // Implementation for scrolling to specific sections
   }
 
   @override
   void dispose() {
+    // Dispose all controllers
     _nameController.dispose();
     _ageController.dispose();
     _bioController.dispose();
@@ -913,10 +1137,17 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
     _companyController.dispose();
     _educationController.dispose();
     _locationController.dispose();
+    _heightController.dispose();
+    _universityController.dispose();
+    _fieldOfStudyController.dispose();
+    _industryController.dispose();
+    _hometownController.dispose();
+    _genderController.dispose();
+    _customPronounController.dispose();
     super.dispose();
   }
 
-  // Multiple photo selection
+  // Photo methods
   Future<void> _pickMultiplePhotos() async {
     final ImagePicker picker = ImagePicker();
     final List<XFile>? images = await picker.pickMultiImage(
@@ -932,7 +1163,6 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
 
   void _addMultipleImages(List<XFile> images) {
     int availableSlots = 10 - _photos.length;
-
     if (availableSlots <= 0) {
       _showMaxPhotosAlert();
       return;
@@ -949,17 +1179,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
         _photos.add(images[i].path);
       }
     });
-
-    // Immediately update the provider to reflect changes
     _updateUserProfile();
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('$imagesToAdd photo(s) added successfully!'),
-        duration: const Duration(seconds: 3),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
   }
 
   void _showMaxPhotosAlert() {
@@ -968,12 +1188,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
       builder: (context) => AlertDialog(
         title: const Text('Maximum Photos Reached'),
         content: const Text('You can only upload up to 10 photos. Please remove some photos before adding new ones.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('OK'),
-          ),
-        ],
+        actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('OK'))],
       ),
     );
   }
@@ -984,46 +1199,16 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
       builder: (context) => AlertDialog(
         title: const Text('Photos Limit'),
         content: Text('You selected $selectedCount photos but only $addedCount were added due to the 10-photo limit.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('OK'),
-          ),
-        ],
+        actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('OK'))],
       ),
     );
   }
 
   void _removePhoto(int index) {
-    setState(() {
-      _photos.removeAt(index);
-    });
-
-    // Immediately update the provider to reflect changes
+    setState(() => _photos.removeAt(index));
     _updateUserProfile();
   }
 
-  void _toggleInterest(String interest) {
-    setState(() {
-      if (_interests.contains(interest)) {
-        _interests.remove(interest);
-      } else {
-        _interests.add(interest);
-      }
-    });
-  }
-
-  void _toggleAskMeAbout(String topic) {
-    setState(() {
-      if (_askMeAbout.contains(topic)) {
-        _askMeAbout.remove(topic);
-      } else {
-        _askMeAbout.add(topic);
-      }
-    });
-  }
-
-  // Update user profile immediately when photos change
   void _updateUserProfile() {
     final updatedUser = widget.user.copyWith(
       name: _nameController.text,
@@ -1034,7 +1219,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
       company: _companyController.text.isEmpty ? null : _companyController.text,
       education: _educationController.text.isEmpty ? null : _educationController.text,
       location: _locationController.text.isEmpty ? null : _locationController.text,
-      interests: _interests,
+      interests: _selectedInterests,
     );
 
     ref.read(currentUserProvider.notifier).state = updatedUser;
@@ -1043,7 +1228,6 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
   void _saveProfile() {
     if (_formKey.currentState!.validate()) {
       _updateUserProfile();
-
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Profile updated successfully!'),
@@ -1069,7 +1253,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
           company: _companyController.text.isEmpty ? null : _companyController.text,
           education: _educationController.text.isEmpty ? null : _educationController.text,
           location: _locationController.text.isEmpty ? null : _locationController.text,
-          interests: _interests,
+          interests: _selectedInterests,
           isVerified: true,
         ),
       ),
@@ -1078,23 +1262,38 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
 
   double _calculateCompletion() {
     int completedFields = 0;
-    int totalFields = 15;
+    int totalFields = 25;
 
+    // Basic fields
     if (_nameController.text.isNotEmpty) completedFields++;
     if (_ageController.text.isNotEmpty) completedFields++;
     if (_bioController.text.isNotEmpty) completedFields++;
-    if (_professionController.text.isNotEmpty) completedFields++;
-    if (_companyController.text.isNotEmpty) completedFields++;
-    if (_educationController.text.isNotEmpty) completedFields++;
     if (_photos.isNotEmpty) completedFields++;
+
+    // New fields
+    if (_aboutMePrompts.values.any((value) => value.isNotEmpty)) completedFields++;
+    if (_selectedInterests.isNotEmpty) completedFields++;
+    if (_selectedRelationshipGoal != null) completedFields++;
+    if (_selectedPronoun != null || _customPronounController.text.isNotEmpty) completedFields++;
+    if (_heightController.text.isNotEmpty) completedFields++;
+    if (_selectedRelationshipType != null) completedFields++;
+    if (_selectedLanguages.isNotEmpty) completedFields++;
+    if (_selectedZodiac != null) completedFields++;
+    if (_selectedEducationLevel != null) completedFields++;
+    if (_selectedFamilyPlans != null) completedFields++;
+    if (_selectedPersonalityType != null) completedFields++;
+    if (_selectedCommunicationStyle != null) completedFields++;
+    if (_selectedLoveLanguage != null) completedFields++;
     if (_selectedPet != null) completedFields++;
     if (_selectedDrinking != null) completedFields++;
     if (_selectedSmoking != null) completedFields++;
     if (_selectedWorkout != null) completedFields++;
     if (_selectedDiet != null) completedFields++;
-    if (_interests.isNotEmpty) completedFields++;
-    if (_askMeAbout.isNotEmpty) completedFields++;
-    if (_educationController.text.isNotEmpty) completedFields++;
+    if (_selectedSleep != null) completedFields++;
+    if (_selectedWeekendActivity != null) completedFields++;
+    if (_selectedPhoneHabit != null) completedFields++;
+    if (_selectedOrientations.isNotEmpty) completedFields++;
+    if (_genderController.text.isNotEmpty) completedFields++;
 
     return completedFields / totalFields;
   }
@@ -1121,42 +1320,68 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
           ),
         ],
       ),
-      child: ExpansionTile(
-        key: Key(title),
-        initiallyExpanded: isExpanded,
-        onExpansionChanged: (expanded) => onToggle(),
-        leading: icon != null ? Icon(icon, color: color) : null,
-        title: Text(
-          title,
-          style: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        subtitle: subtitle != null ? Text(
-          subtitle,
-          style: const TextStyle(fontSize: 12),
-        ) : null,
-        trailing: Container(
-          padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(
-            color: Colors.grey[100],
-            shape: BoxShape.circle,
-          ),
-          child: Icon(
-            isExpanded ? Icons.expand_less : Icons.expand_more,
-            size: 20,
-            color: Colors.grey[600],
-          ),
-        ),
+      child: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: children,
+          // Custom header instead of ExpansionTile
+          GestureDetector(
+            onTap: onToggle,
+            child: Container(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  if (icon != null) ...[
+                    Icon(icon, color: color),
+                    const SizedBox(width: 12),
+                  ],
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.black,
+                          ),
+                        ),
+                        if (subtitle != null) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            subtitle,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              color: Colors.grey,
+                              fontWeight: FontWeight.normal,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  Icon(
+                    isExpanded ? Icons.expand_less : Icons.expand_more,
+                    color: Colors.grey[600],
+                  ),
+                ],
+              ),
             ),
           ),
+
+          // Content area
+          if (isExpanded)
+            Container(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              decoration: const BoxDecoration(
+                border: Border(
+                  top: BorderSide(color: Colors.grey, width: 0.5),
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: children,
+              ),
+            ),
         ],
       ),
     );
@@ -1172,12 +1397,6 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
         backgroundColor: Colors.white,
         foregroundColor: Colors.black,
         elevation: 0,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.save),
-            onPressed: _saveProfile,
-          ),
-        ],
       ),
       body: Form(
         key: _formKey,
@@ -1188,34 +1407,80 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
               _buildCompletionIndicator(completionPercentage),
               const SizedBox(height: 20),
 
-              // Photos Section with key
-              Container(
-                key: _photosSectionKey,
-                child: _buildExpandableSection(
-                  title: 'Your Photos',
-                  subtitle: '${_photos.length}/10 photos • Select multiple photos at once',
-                  isExpanded: _photosExpanded,
-                  onToggle: () => setState(() => _photosExpanded = !_photosExpanded),
-                  icon: Icons.photo_library,
-                  color: Colors.purple,
-                  children: [
-                    _buildPhotosSection(),
-                  ],
-                ),
+              // Photos Section
+              _buildExpandableSection(
+                title: 'Your Photos',
+                subtitle: '${_photos.length}/10 photos • Select multiple photos at once',
+                isExpanded: _photosExpanded,
+                onToggle: () => setState(() => _photosExpanded = !_photosExpanded),
+                icon: Icons.photo_library,
+                color: Colors.purple,
+                children: [_buildPhotosSection()],
               ),
 
               const SizedBox(height: 20),
 
-              // Basic Information Section
+              // About Me Prompts Section
+              _buildExpandableSection(
+                title: 'About Me Prompts',
+                subtitle: 'Choose 3-5 prompts to show your personality',
+                isExpanded: _aboutMeExpanded,
+                onToggle: () => setState(() => _aboutMeExpanded = !_aboutMeExpanded),
+                icon: Icons.psychology,
+                color: Colors.orange,
+                children: [_buildAboutMePromptsSection()],
+              ),
+
+              const SizedBox(height: 20),
+
+              // Passions & Interests Section
+              _buildExpandableSection(
+                title: 'Passions & Interests',
+                subtitle: 'Select up to 13 interests that define you',
+                isExpanded: _passionsExpanded,
+                onToggle: () => setState(() => _passionsExpanded = !_passionsExpanded),
+                icon: Icons.favorite,
+                color: Colors.red,
+                children: [_buildInterestsSection()],
+              ),
+
+              const SizedBox(height: 20),
+
+              // Relationship Goals Section
+              _buildExpandableSection(
+                title: 'Relationship Goals',
+                subtitle: 'What are you looking for?',
+                isExpanded: _relationshipGoalsExpanded,
+                onToggle: () => setState(() => _relationshipGoalsExpanded = !_relationshipGoalsExpanded),
+                icon: Icons.favorite_border,
+                color: Colors.pink,
+                children: [_buildRelationshipGoalsSection()],
+              ),
+
+              const SizedBox(height: 20),
+
+              // Basic Info Section
               _buildExpandableSection(
                 title: 'Basic Information',
+                subtitle: 'Height, pronouns, and relationship type',
                 isExpanded: _basicInfoExpanded,
                 onToggle: () => setState(() => _basicInfoExpanded = !_basicInfoExpanded),
                 icon: Icons.person,
                 color: Colors.blue,
-                children: [
-                  _buildPersonalInfoSection(),
-                ],
+                children: [_buildBasicInfoSection()],
+              ),
+
+              const SizedBox(height: 20),
+
+              // Personality & Lifestyle Section
+              _buildExpandableSection(
+                title: 'Personality & Lifestyle',
+                subtitle: 'Zodiac, education, family plans, and more',
+                isExpanded: _personalityExpanded,
+                onToggle: () => setState(() => _personalityExpanded = !_personalityExpanded),
+                icon: Icons.psychology_outlined,
+                color: Colors.deepPurple,
+                children: [_buildPersonalitySection()],
               ),
 
               const SizedBox(height: 20),
@@ -1223,110 +1488,51 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
               // Lifestyle Section
               _buildExpandableSection(
                 title: 'Lifestyle',
-                subtitle: 'Pets, drinking, smoking, workout, diet, sleep habits',
+                subtitle: 'Daily habits and preferences',
                 isExpanded: _lifestyleExpanded,
                 onToggle: () => setState(() => _lifestyleExpanded = !_lifestyleExpanded),
-                icon: Icons.favorite,
-                color: Colors.pink,
-                children: [
-                  _buildLifestyleQuestion(
-                    'Do you have any pets?',
-                    _selectedPet,
-                    _petOptions,
-                        (value) => setState(() => _selectedPet = value),
-                  ),
-                  _buildLifestyleQuestion(
-                    'How often do you drink?',
-                    _selectedDrinking,
-                    _drinkingOptions,
-                        (value) => setState(() => _selectedDrinking = value),
-                  ),
-                  _buildLifestyleQuestion(
-                    'How often do you smoke?',
-                    _selectedSmoking,
-                    _smokingOptions,
-                        (value) => setState(() => _selectedSmoking = value),
-                  ),
-                  _buildLifestyleQuestion(
-                    'Workout frequency',
-                    _selectedWorkout,
-                    _workoutOptions,
-                        (value) => setState(() => _selectedWorkout = value),
-                  ),
-                  _buildLifestyleQuestion(
-                    'Dietary preference',
-                    _selectedDiet,
-                    _dietOptions,
-                        (value) => setState(() => _selectedDiet = value),
-                  ),
-                  _buildLifestyleQuestion(
-                    'Sleeping habits',
-                    _selectedSleep,
-                    _sleepOptions,
-                        (value) => setState(() => _selectedSleep = value),
-                  ),
-                  _buildLifestyleQuestion(
-                    'Social media',
-                    _selectedSocialMedia,
-                    _socialMediaOptions,
-                        (value) => setState(() => _selectedSocialMedia = value),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 20),
-
-              // Education Section
-              _buildExpandableSection(
-                title: 'Education',
-                subtitle: 'College/University information',
-                isExpanded: _educationExpanded,
-                onToggle: () => setState(() => _educationExpanded = !_educationExpanded),
-                icon: Icons.school,
+                icon: Icons.self_improvement,
                 color: Colors.green,
-                children: [
-                  _buildEducationSection(),
-                ],
+                children: [_buildLifestyleSection()],
               ),
 
               const SizedBox(height: 20),
 
-              // Interests Section with key
-              Container(
-                key: _interestsSectionKey,
-                child: _buildExpandableSection(
-                  title: 'Interests & More',
-                  subtitle: 'Hobbies, topics to discuss, biography',
-                  isExpanded: _interestsExpanded,
-                  onToggle: () => setState(() => _interestsExpanded = !_interestsExpanded),
-                  icon: Icons.interests,
-                  color: Colors.orange,
-                  children: [
-                    _buildInterestsSection(),
-                    const SizedBox(height: 16),
-                    _buildAskMeAboutSection(),
-                    const SizedBox(height: 16),
-                    _buildBiographySection(),
-                  ],
-                ),
+              // Quick Facts Section
+              _buildExpandableSection(
+                title: 'Quick Facts',
+                subtitle: 'Weekend activities and phone habits',
+                isExpanded: _quickFactsExpanded,
+                onToggle: () => setState(() => _quickFactsExpanded = !_quickFactsExpanded),
+                icon: Icons.lightbulb_outline,
+                color: Colors.amber,
+                children: [_buildQuickFactsSection()],
               ),
 
               const SizedBox(height: 20),
 
-              // Profession Section with key
-              Container(
-                key: _professionSectionKey,
-                child: _buildExpandableSection(
-                  title: 'Profession',
-                  subtitle: 'Job title and company',
-                  isExpanded: _professionExpanded,
-                  onToggle: () => setState(() => _professionExpanded = !_professionExpanded),
-                  icon: Icons.work,
-                  color: Colors.purple,
-                  children: [
-                    _buildProfessionSection(),
-                  ],
-                ),
+              // Career Section
+              _buildExpandableSection(
+                title: 'Career & Education',
+                subtitle: 'Professional information',
+                isExpanded: _careerExpanded,
+                onToggle: () => setState(() => _careerExpanded = !_careerExpanded),
+                icon: Icons.work,
+                color: Colors.purple,
+                children: [_buildCareerSection()],
+              ),
+
+              const SizedBox(height: 20),
+
+              // Identity Section
+              _buildExpandableSection(
+                title: 'Identity',
+                subtitle: 'Gender and sexual orientation',
+                isExpanded: _identityExpanded,
+                onToggle: () => setState(() => _identityExpanded = !_identityExpanded),
+                icon: Icons.diversity_3,
+                color: Colors.teal,
+                children: [_buildIdentitySection()],
               ),
 
               const SizedBox(height: 20),
@@ -1339,76 +1545,348 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
     );
   }
 
-  Widget _buildCompletionIndicator(double percentage) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
+  Widget _buildAboutMePromptsSection() {
+    final promptPairs = [
+      {'key': 'perfect_love_story', 'prompt': '💘 "My perfect love story would start with..."'},
+      {'key': 'cherished_feeling', 'prompt': '✨ "What makes me feel truly cherished is..."'},
+      {'key': 'romantic_gesture', 'prompt': '💌 "The most romantic gesture I\'ve ever received..."'},
+      {'key': 'love_language_emojis', 'prompt': '🌹 "My love language in 3 emojis:"'},
+      {'key': 'future_together', 'prompt': '💞 "Our future together would look like..."'},
+      {'key': 'spirit_animal', 'prompt': '🎯 "My spirit animal is ______ because..."'},
+      {'key': 'friend_group_role', 'prompt': '🎭 "In my friend group, I\'m the ______ because..."'},
+      {'key': 'world_color', 'prompt': '🎨 "Color my world with:"'},
+      {'key': 'signature_dance', 'prompt': '🌟 "My signature dance move is..."'},
+      {'key': 'spontaneous_thing', 'prompt': '🎪 "The most spontaneous thing I\'ve ever done..."'},
+    ];
+
+    return Column(
+      children: [
+        const Text(
+          'Choose 3-5 prompts to answer and show your personality',
+          style: TextStyle(fontSize: 14, color: Colors.grey),
+        ),
+        const SizedBox(height: 16),
+        ...promptPairs.take(5).map((pair) => _buildPromptField(
+          key: pair['key']!,
+          prompt: pair['prompt']!,
+        )).toList(),
+        const SizedBox(height: 16),
+        Text(
+          '${_aboutMePrompts.values.where((v) => v.isNotEmpty).length}/5 prompts answered',
+          style: const TextStyle(fontSize: 12, color: Colors.grey),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPromptField({required String key, required String prompt}) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: TextFormField(
+        onChanged: (value) => setState(() => _aboutMePrompts[key] = value),
+        decoration: InputDecoration(
+          labelText: prompt,
+          border: const OutlineInputBorder(),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        ),
+        maxLines: 2,
       ),
+    );
+  }
+
+  Widget _buildInterestsSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Selected: ${_selectedInterests.length}/13 interests',
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+        ),
+        const SizedBox(height: 16),
+        ..._interestCategories.entries.map((category) => _buildInterestCategory(
+          category: category.key,
+          interests: category.value,
+        )).toList(),
+      ],
+    );
+  }
+
+  Widget _buildInterestCategory({required String category, required List<String> interests}) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Text(
-                'Profile ${(percentage * 100).round()}% complete',
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const Spacer(),
-              GestureDetector(
-                onTap: _showProfilePreview,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: Colors.purple[50],
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: const Row(
-                    children: [
-                      Icon(Icons.remove_red_eye, size: 14, color: Colors.purple),
-                      SizedBox(width: 4),
-                      Text(
-                        'Preview',
-                        style: TextStyle(
-                          color: Colors.purple,
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          LinearProgressIndicator(
-            value: percentage,
-            backgroundColor: Colors.grey[200],
-            valueColor: const AlwaysStoppedAnimation<Color>(Colors.purple),
-            borderRadius: BorderRadius.circular(10),
+          Text(
+            category,
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 8),
-          Text(
-            'Complete your profile to improve AI matching',
-            style: TextStyle(
-              fontSize: 12,
-              color: Colors.grey[600],
-            ),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: interests.map((interest) {
+              final isSelected = _selectedInterests.contains(interest);
+              return FilterChip(
+                label: Text(interest),
+                selected: isSelected,
+                onSelected: (selected) {
+                  setState(() {
+                    if (selected && _selectedInterests.length < 13) {
+                      _selectedInterests.add(interest);
+                    } else {
+                      _selectedInterests.remove(interest);
+                    }
+                  });
+                },
+                selectedColor: Colors.blue.withOpacity(0.2),
+                checkmarkColor: Colors.blue,
+                labelStyle: TextStyle(
+                  color: isSelected ? Colors.blue : Colors.grey[700],
+                ),
+              );
+            }).toList(),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildRelationshipGoalsSection() {
+    return Column(
+      children: _relationshipGoalOptions.map((goal) => _buildSelectionTile(
+        title: goal,
+        isSelected: _selectedRelationshipGoal == goal,
+        onTap: () => setState(() => _selectedRelationshipGoal = goal),
+      )).toList(),
+    );
+  }
+
+  Widget _buildBasicInfoSection() {
+    return Column(
+      children: [
+        // Height
+        TextFormField(
+          controller: _heightController,
+          decoration: const InputDecoration(
+            labelText: 'Height',
+            hintText: 'e.g., 175 cm or 5\'9"',
+            border: OutlineInputBorder(),
+          ),
+        ),
+        const SizedBox(height: 16),
+
+        // Pronouns
+        const Text('Pronouns', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+        ..._pronounOptions.map((pronoun) => _buildSelectionTile(
+          title: pronoun,
+          isSelected: _selectedPronoun == pronoun && !_customPronoun,
+          onTap: () => setState(() {
+            _selectedPronoun = pronoun;
+            _customPronoun = false;
+          }),
+        )).toList(),
+
+        // Custom Pronoun
+        _buildSelectionTile(
+          title: 'Custom',
+          isSelected: _customPronoun,
+          onTap: () => setState(() => _customPronoun = true),
+        ),
+        if (_customPronoun) ...[
+          const SizedBox(height: 8),
+          TextFormField(
+            controller: _customPronounController,
+            decoration: const InputDecoration(
+              labelText: 'Custom Pronouns',
+              border: OutlineInputBorder(),
+            ),
+          ),
+        ],
+
+        const SizedBox(height: 16),
+
+        // Relationship Type
+        const Text('Relationship Type', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+        ..._relationshipTypeOptions.map((type) => _buildSelectionTile(
+          title: type,
+          isSelected: _selectedRelationshipType == type,
+          onTap: () => setState(() => _selectedRelationshipType = type),
+        )).toList(),
+
+        const SizedBox(height: 16),
+
+        // Languages
+        const Text('Languages', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: _languageOptions.take(12).map((language) => FilterChip(
+            label: Text(language),
+            selected: _selectedLanguages.contains(language),
+            onSelected: (selected) {
+              setState(() {
+                if (selected && _selectedLanguages.length < 5) {
+                  _selectedLanguages.add(language);
+                } else {
+                  _selectedLanguages.remove(language);
+                }
+              });
+            },
+          )).toList(),
+        ),
+        Text(
+          '${_selectedLanguages.length}/5 languages selected',
+          style: const TextStyle(fontSize: 12, color: Colors.grey),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPersonalitySection() {
+    return Column(
+      children: [
+        _buildDropdownSection('Zodiac Sign', _selectedZodiac, _zodiacOptions, (value) => setState(() => _selectedZodiac = value)),
+        _buildDropdownSection('Education Level', _selectedEducationLevel, _educationLevelOptions, (value) => setState(() => _selectedEducationLevel = value)),
+        _buildDropdownSection('Family Plans', _selectedFamilyPlans, _familyPlansOptions, (value) => setState(() => _selectedFamilyPlans = value)),
+        _buildDropdownSection('Personality Type', _selectedPersonalityType, _personalityTypeOptions, (value) => setState(() => _selectedPersonalityType = value)),
+        _buildDropdownSection('Communication Style', _selectedCommunicationStyle, _communicationStyleOptions, (value) => setState(() => _selectedCommunicationStyle = value)),
+        _buildDropdownSection('Love Language', _selectedLoveLanguage, _loveLanguageOptions, (value) => setState(() => _selectedLoveLanguage = value)),
+      ],
+    );
+  }
+
+  Widget _buildLifestyleSection() {
+    return Column(
+      children: [
+        _buildDropdownSection('Pets', _selectedPet, _petOptions, (value) => setState(() => _selectedPet = value)),
+        _buildDropdownSection('Drinking Habits', _selectedDrinking, _drinkingOptions, (value) => setState(() => _selectedDrinking = value)),
+        _buildDropdownSection('Smoking Habits', _selectedSmoking, _smokingOptions, (value) => setState(() => _selectedSmoking = value)),
+        _buildDropdownSection('Exercise Routine', _selectedWorkout, _workoutOptions, (value) => setState(() => _selectedWorkout = value)),
+        _buildDropdownSection('Dietary Preferences', _selectedDiet, _dietOptions, (value) => setState(() => _selectedDiet = value)),
+        _buildDropdownSection('Social Media Activity', _selectedSocialMedia, _socialMediaOptions, (value) => setState(() => _selectedSocialMedia = value)),
+        _buildDropdownSection('Sleeping Habits', _selectedSleep, _sleepOptions, (value) => setState(() => _selectedSleep = value)),
+      ],
+    );
+  }
+
+  Widget _buildQuickFactsSection() {
+    return Column(
+      children: [
+        _buildDropdownSection('My Weekends Are For', _selectedWeekendActivity, _weekendActivityOptions, (value) => setState(() => _selectedWeekendActivity = value)),
+        _buildDropdownSection('My Phone Habits', _selectedPhoneHabit, _phoneHabitOptions, (value) => setState(() => _selectedPhoneHabit = value)),
+      ],
+    );
+  }
+
+  Widget _buildCareerSection() {
+    return Column(
+      children: [
+        TextFormField(
+          controller: _universityController,
+          decoration: const InputDecoration(
+            labelText: 'University',
+            border: OutlineInputBorder(),
+          ),
+        ),
+        const SizedBox(height: 12),
+        TextFormField(
+          controller: _fieldOfStudyController,
+          decoration: const InputDecoration(
+            labelText: 'Field of Study',
+            border: OutlineInputBorder(),
+          ),
+        ),
+        const SizedBox(height: 12),
+        TextFormField(
+          controller: _professionController,
+          decoration: const InputDecoration(
+            labelText: 'Job Title',
+            border: OutlineInputBorder(),
+          ),
+        ),
+        const SizedBox(height: 12),
+        TextFormField(
+          controller: _companyController,
+          decoration: const InputDecoration(
+            labelText: 'Company',
+            border: OutlineInputBorder(),
+          ),
+        ),
+        const SizedBox(height: 12),
+        TextFormField(
+          controller: _industryController,
+          decoration: const InputDecoration(
+            labelText: 'Industry',
+            border: OutlineInputBorder(),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildIdentitySection() {
+    return Column(
+      children: [
+        TextFormField(
+          controller: _genderController,
+          decoration: const InputDecoration(
+            labelText: 'Gender',
+            hintText: 'e.g., Woman, Man, Non-binary, Prefer to self-describe',
+            border: OutlineInputBorder(),
+          ),
+        ),
+        const SizedBox(height: 16),
+        const Text('Sexual Orientation', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: _orientationOptions.map((orientation) => FilterChip(
+            label: Text(orientation),
+            selected: _selectedOrientations.contains(orientation),
+            onSelected: (selected) {
+              setState(() {
+                if (selected) {
+                  _selectedOrientations.add(orientation);
+                } else {
+                  _selectedOrientations.remove(orientation);
+                }
+              });
+            },
+          )).toList(),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDropdownSection(String title, String? value, List<String> options, ValueChanged<String?> onChanged) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+          const SizedBox(height: 8),
+          DropdownButtonFormField<String>(
+            value: value,
+            items: options.map((option) => DropdownMenuItem(value: option, child: Text(option))).toList(),
+            onChanged: onChanged,
+            decoration: const InputDecoration(border: OutlineInputBorder()),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSelectionTile({required String title, required bool isSelected, required VoidCallback onTap}) {
+    return ListTile(
+      title: Text(title),
+      leading: Radio<bool>(
+        value: true,
+        groupValue: isSelected,
+        onChanged: (bool? value) => onTap(),
+      ),
+      onTap: onTap,
     );
   }
 
@@ -1416,9 +1894,8 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Add Photos Button
         GestureDetector(
-          onTap: _photos.length >= 10 ? _showMaxPhotosAlert : _showImageSourceDialog,
+          onTap: _photos.length >= 10 ? _showMaxPhotosAlert : _pickMultiplePhotos,
           child: Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(vertical: 20),
@@ -1447,7 +1924,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                 Text(
                   _photos.length >= 10
                       ? 'Remove some photos to add new ones'
-                      : 'Camera or Gallery • Maximum 10 photos allowed',
+                      : 'Select multiple photos from gallery',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 12,
@@ -1461,14 +1938,10 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
 
         const SizedBox(height: 16),
 
-        // Photos Grid
         if (_photos.isNotEmpty) ...[
           const Text(
             'Your Photos:',
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-            ),
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 8),
           GridView.builder(
@@ -1481,148 +1954,15 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
               childAspectRatio: 0.8,
             ),
             itemCount: _photos.length,
-            itemBuilder: (context, index) {
-              return _buildPhotoItem(index, _photos[index]);
-            },
+            itemBuilder: (context, index) => _buildPhotoItem(index, _photos[index]),
           ),
           const SizedBox(height: 8),
           Text(
             '${_photos.length}/10 photos',
-            style: TextStyle(
-              fontSize: 12,
-              color: Colors.grey[600],
-              fontStyle: FontStyle.italic,
-            ),
+            style: TextStyle(fontSize: 12, color: Colors.grey[600], fontStyle: FontStyle.italic),
           ),
         ],
       ],
-    );
-  }
-
-  void _showImageSourceDialog() {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (BuildContext context) {
-        return Container(
-          margin: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Header
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  border: Border(
-                    bottom: BorderSide(color: Colors.grey[300]!),
-                  ),
-                ),
-                child: const Text(
-                  'Add Photo',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-
-              // Camera option
-              ListTile(
-                leading: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: Colors.blue[50],
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(Icons.camera_alt, color: Colors.blue),
-                ),
-                title: const Text('Take Photo'),
-                subtitle: const Text('Use your camera to capture a new photo'),
-                onTap: () {
-                  Navigator.pop(context);
-                  _captureImageFromCamera();
-                },
-              ),
-
-              // Gallery option
-              ListTile(
-                leading: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: Colors.green[50],
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(Icons.photo_library, color: Colors.green),
-                ),
-                title: const Text('Choose from Gallery'),
-                subtitle: const Text('Select multiple photos from your gallery'),
-                onTap: () {
-                  Navigator.pop(context);
-                  _pickMultiplePhotos();
-                },
-              ),
-
-              // Cancel option
-              Container(
-                margin: const EdgeInsets.all(8),
-                child: OutlinedButton(
-                  onPressed: () => Navigator.pop(context),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.grey,
-                    side: BorderSide(color: Colors.grey[300]!),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    minimumSize: const Size(double.infinity, 50),
-                  ),
-                  child: const Text('Cancel'),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Future<void> _captureImageFromCamera() async {
-    final ImagePicker picker = ImagePicker();
-    final XFile? image = await picker.pickImage(
-      source: ImageSource.camera,
-      maxWidth: 1000,
-      maxHeight: 1000,
-      imageQuality: 85,
-      preferredCameraDevice: CameraDevice.rear,
-    );
-
-    if (image != null) {
-      _addSingleImage(image.path, 'camera');
-    }
-  }
-
-  void _addSingleImage(String imagePath, String source) {
-    if (_photos.length >= 10) {
-      _showMaxPhotosAlert();
-      return;
-    }
-
-    setState(() {
-      _photos.add(imagePath);
-    });
-
-    // Immediately update the provider
-    _updateUserProfile();
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Photo added from $source!'),
-        duration: const Duration(seconds: 2),
-        behavior: SnackBarBehavior.floating,
-      ),
     );
   }
 
@@ -1633,17 +1973,10 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(8),
             image: imagePath.startsWith('http')
-                ? DecorationImage(
-              image: NetworkImage(imagePath),
-              fit: BoxFit.cover,
-            )
-                : DecorationImage(
-              image: FileImage(File(imagePath)),
-              fit: BoxFit.cover,
-            ),
+                ? DecorationImage(image: NetworkImage(imagePath), fit: BoxFit.cover)
+                : DecorationImage(image: FileImage(File(imagePath)), fit: BoxFit.cover),
           ),
         ),
-
         if (index == 0)
           Positioned(
             top: 4,
@@ -1659,19 +1992,11 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                 children: [
                   Icon(Icons.star, size: 10, color: Colors.white),
                   SizedBox(width: 2),
-                  Text(
-                    'Profile',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 8,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
+                  Text('Profile', style: TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.bold)),
                 ],
               ),
             ),
           ),
-
         Positioned(
           top: 4,
           right: 4,
@@ -1679,269 +2004,68 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
             onTap: () => _removePhoto(index),
             child: Container(
               padding: const EdgeInsets.all(4),
-              decoration: const BoxDecoration(
-                color: Colors.red,
-                shape: BoxShape.circle,
-              ),
+              decoration: const BoxDecoration(color: Colors.red, shape: BoxShape.circle),
               child: const Icon(Icons.close, size: 12, color: Colors.white),
             ),
           ),
         ),
-
-        Positioned(
-          bottom: 4,
-          left: 4,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-            decoration: BoxDecoration(
-              color: Colors.black.withOpacity(0.6),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Text(
-              '${index + 1}',
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 10,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-        ),
       ],
     );
   }
 
-  Widget _buildLifestyleQuestion(String question, String? selectedValue, List<String> options, ValueChanged<String?> onChanged) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: Text(
-            question,
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: Colors.black87,
-            ),
-          ),
-        ),
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: options.map((option) {
-            final isSelected = selectedValue == option;
-            return ChoiceChip(
-              label: Text(
-                option,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: isSelected ? Colors.white : Colors.grey[700],
+  Widget _buildCompletionIndicator(double percentage) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(color: Colors.grey.withOpacity(0.1), blurRadius: 10, offset: const Offset(0, 2)),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(
+                'Profile ${(percentage * 100).round()}% complete',
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
+              const Spacer(),
+              GestureDetector(
+                onTap: _showProfilePreview,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: Colors.purple[50],
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Row(
+                    children: [
+                      Icon(Icons.remove_red_eye, size: 14, color: Colors.purple),
+                      SizedBox(width: 4),
+                      Text('Preview', style: TextStyle(color: Colors.purple, fontSize: 12, fontWeight: FontWeight.bold)),
+                    ],
+                  ),
                 ),
               ),
-              selected: isSelected,
-              onSelected: (selected) {
-                onChanged(selected ? option : null);
-              },
-              backgroundColor: Colors.grey[100],
-              selectedColor: Colors.purple,
-              labelPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            );
-          }).toList(),
-        ),
-        const SizedBox(height: 16),
-      ],
-    );
-  }
-
-  Widget _buildPersonalInfoSection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        TextFormField(
-          controller: _nameController,
-          decoration: const InputDecoration(
-            labelText: 'Name',
-            border: OutlineInputBorder(),
-            contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            ],
           ),
-          validator: (value) {
-            if (value == null || value.isEmpty) {
-              return 'Please enter your name';
-            }
-            return null;
-          },
-        ),
-        const SizedBox(height: 8),
-        TextFormField(
-          controller: _ageController,
-          decoration: const InputDecoration(
-            labelText: 'Age',
-            border: OutlineInputBorder(),
-            contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          const SizedBox(height: 12),
+          LinearProgressIndicator(
+            value: percentage,
+            backgroundColor: Colors.grey[200],
+            valueColor: const AlwaysStoppedAnimation<Color>(Colors.purple),
+            borderRadius: BorderRadius.circular(10),
           ),
-          keyboardType: TextInputType.number,
-        ),
-        const SizedBox(height: 8),
-        TextFormField(
-          controller: _locationController,
-          decoration: const InputDecoration(
-            labelText: 'Location',
-            border: OutlineInputBorder(),
-            contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          const SizedBox(height: 8),
+          Text(
+            'Complete your profile to improve AI matching',
+            style: TextStyle(fontSize: 12, color: Colors.grey[600]),
           ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildEducationSection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        TextFormField(
-          controller: _educationController,
-          decoration: const InputDecoration(
-            labelText: 'College/University',
-            border: OutlineInputBorder(),
-            suffixIcon: Icon(Icons.school),
-            contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          '+5% match boost',
-          style: TextStyle(
-            fontSize: 12,
-            color: Colors.green[600],
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildInterestsSection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Interests',
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: _interestOptions.map((interest) {
-            final isSelected = _interests.contains(interest);
-            return ChoiceChip(
-              label: Text(
-                interest,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: isSelected ? Colors.white : Colors.grey[700],
-                ),
-              ),
-              selected: isSelected,
-              onSelected: (selected) => _toggleInterest(interest),
-              backgroundColor: Colors.grey[100],
-              selectedColor: Colors.blue,
-              labelPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            );
-          }).toList(),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildAskMeAboutSection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Ask Me About',
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: _askMeAboutOptions.map((topic) {
-            final isSelected = _askMeAbout.contains(topic);
-            return ChoiceChip(
-              label: Text(
-                topic,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: isSelected ? Colors.white : Colors.grey[700],
-                ),
-              ),
-              selected: isSelected,
-              onSelected: (selected) => _toggleAskMeAbout(topic),
-              backgroundColor: Colors.grey[100],
-              selectedColor: Colors.green,
-              labelPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            );
-          }).toList(),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildBiographySection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Biography',
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 8),
-        TextFormField(
-          controller: _bioController,
-          maxLines: 3,
-          decoration: const InputDecoration(
-            hintText: 'Tell others about yourself...',
-            border: OutlineInputBorder(),
-            contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildProfessionSection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        TextFormField(
-          controller: _professionController,
-          decoration: const InputDecoration(
-            labelText: 'Job Title',
-            border: OutlineInputBorder(),
-            contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          ),
-        ),
-        const SizedBox(height: 8),
-        TextFormField(
-          controller: _companyController,
-          decoration: const InputDecoration(
-            labelText: 'Company',
-            border: OutlineInputBorder(),
-            contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -1951,7 +2075,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
       child: ElevatedButton(
         onPressed: _saveProfile,
         style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.purple,
+          backgroundColor: Colors.black,
           foregroundColor: Colors.white,
           padding: const EdgeInsets.symmetric(vertical: 16),
           shape: RoundedRectangleBorder(
