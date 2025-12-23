@@ -1,3 +1,64 @@
+import 'package:flutter/foundation.dart';
+
+class FlashConnectPreferences {
+  final String meetingTime;
+  final String dateType;
+  final String selectedInterest;
+  final String ageRange;
+  final bool publicPlacePreference;
+  final double distancePreference;
+
+  const FlashConnectPreferences({
+    this.meetingTime = 'Any Time',
+    this.dateType = 'Coffee Chat',
+    this.selectedInterest = 'All',
+    this.ageRange = '23-30',
+    this.publicPlacePreference = true,
+    this.distancePreference = 10.0,
+  });
+
+  FlashConnectPreferences copyWith({
+    String? meetingTime,
+    String? dateType,
+    String? selectedInterest,
+    String? ageRange,
+    bool? publicPlacePreference,
+    double? distancePreference,
+  }) {
+    return FlashConnectPreferences(
+      meetingTime: meetingTime ?? this.meetingTime,
+      dateType: dateType ?? this.dateType,
+      selectedInterest: selectedInterest ?? this.selectedInterest,
+      ageRange: ageRange ?? this.ageRange,
+      publicPlacePreference: publicPlacePreference ?? this.publicPlacePreference,
+      distancePreference: distancePreference ?? this.distancePreference,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'meetingTime': meetingTime,
+      'dateType': dateType,
+      'selectedInterest': selectedInterest,
+      'ageRange': ageRange,
+      'publicPlacePreference': publicPlacePreference,
+      'distancePreference': distancePreference,
+    };
+  }
+
+  factory FlashConnectPreferences.fromJson(Map<String, dynamic> json) {
+    return FlashConnectPreferences(
+      meetingTime: json['meetingTime'] ?? 'Any Time',
+      dateType: json['dateType'] ?? 'Coffee Chat',
+      selectedInterest: json['selectedInterest'] ?? 'All',
+      ageRange: json['ageRange'] ?? '23-30',
+      publicPlacePreference: json['publicPlacePreference'] ?? true,
+      distancePreference: (json['distancePreference'] ?? 10.0).toDouble(),
+    );
+  }
+}
+
+@immutable
 class UserProfile {
   final String id;
   final String name;
@@ -16,8 +77,11 @@ class UserProfile {
   final String? education;
   final bool isFavourite;
   final bool isBlocked;
+  final FlashConnectPreferences flashConnectPreferences;
+  final double? latitude;
+  final double? longitude;
 
-  UserProfile({
+  const UserProfile({
     required this.id,
     required this.name,
     required this.age,
@@ -35,9 +99,11 @@ class UserProfile {
     this.education,
     this.isFavourite = false,
     this.isBlocked = false,
+    this.flashConnectPreferences = const FlashConnectPreferences(),
+    this.latitude,
+    this.longitude,
   });
 
-  // Add copyWith method for updating fields
   UserProfile copyWith({
     String? id,
     String? name,
@@ -56,6 +122,9 @@ class UserProfile {
     String? education,
     bool? isFavourite,
     bool? isBlocked,
+    FlashConnectPreferences? flashConnectPreferences,
+    double? latitude,
+    double? longitude,
   }) {
     return UserProfile(
       id: id ?? this.id,
@@ -72,9 +141,12 @@ class UserProfile {
       tags: tags ?? this.tags,
       profession: profession ?? this.profession,
       company: company ?? this.company,
-      education: education ?? this.education, // FIXED: Changed 'eduation' to 'education'
+      education: education ?? this.education,
       isFavourite: isFavourite ?? this.isFavourite,
       isBlocked: isBlocked ?? this.isBlocked,
+      flashConnectPreferences: flashConnectPreferences ?? this.flashConnectPreferences,
+      latitude: latitude ?? this.latitude,
+      longitude: longitude ?? this.longitude,
     );
   }
 
@@ -97,6 +169,11 @@ class UserProfile {
       education: json['education'],
       isFavourite: json['isFavourite'] ?? false,
       isBlocked: json['isBlocked'] ?? false,
+      flashConnectPreferences: json['flashConnectPreferences'] != null
+          ? FlashConnectPreferences.fromJson(json['flashConnectPreferences'])
+          : const FlashConnectPreferences(),
+      latitude: json['latitude'] != null ? (json['latitude'] as num).toDouble() : null,
+      longitude: json['longitude'] != null ? (json['longitude'] as num).toDouble() : null,
     );
   }
 
@@ -119,6 +196,18 @@ class UserProfile {
       'education': education,
       'isFavourite': isFavourite,
       'isBlocked': isBlocked,
+      'flashConnectPreferences': flashConnectPreferences.toJson(),
+      'latitude': latitude,
+      'longitude': longitude,
     };
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is UserProfile && other.id == id;
+  }
+
+  @override
+  int get hashCode => id.hashCode;
 }

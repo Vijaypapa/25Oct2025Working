@@ -6,6 +6,11 @@ import 'features/match/match_page.dart';
 import 'features/messages/messages_page.dart';
 import 'features/friends/friends_page.dart';
 import 'features/profile/profile_page.dart';
+import 'features/social_feed/social_feed_page.dart';
+import 'features/social_feed/utils/mock_data.dart';
+import 'core/services/location_service.dart';
+import 'core/widgets/location_enable_dialog.dart';
+import 'package:latlong2/latlong.dart';
 
 void main() {
   runApp(const ProviderScope(child: MyApp()));
@@ -58,45 +63,260 @@ class MyApp extends ConsumerWidget {
           brightness: Brightness.dark,
         ),
       ),
-      home: const MainApp(),
+      home: const AppStartupHandler(),
       debugShowCheckedModeBanner: false,
     );
   }
 }
 
-class MainApp extends ConsumerStatefulWidget {
-  const MainApp({super.key});
+class AppStartupHandler extends ConsumerStatefulWidget {
+  const AppStartupHandler({super.key});
 
   @override
-  ConsumerState<MainApp> createState() => _MainAppState();
+  ConsumerState<AppStartupHandler> createState() => _AppStartupHandlerState();
 }
 
-class _MainAppState extends ConsumerState<MainApp> {
-  int _currentIndex = 0;
+class _AppStartupHandlerState extends ConsumerState<AppStartupHandler> {
+  bool _locationDialogShown = false;
+  bool _isCheckingLocation = true;
+  bool _initializationComplete = false;
 
-  final List<Widget> _pages = [
-    const NearbyPage(),
-    const MatchPage(),
-    const MessagesPage(),
-    const FriendsPage(),
-    const ProfilePage(),
-  ];
+  @override
+  void initState() {
+    super.initState();
+    _initializeApp();
+  }
 
-  // Romantic gradient colors for each tab
-  final List<List<Color>> _activeGradients = [
-    [const Color(0xFFFF6B9D), const Color(0xFFFF8E53)], // Pink to Orange
-    [const Color(0xFFFF6B9D), const Color(0xFFE84393)], // Pink to Deep Pink
-    [const Color(0xFF00D4FF), const Color(0xFF0099FF)], // Cyan to Blue
-    [const Color(0xFF9C88FF), const Color(0xFF7B61FF)], // Purple to Deep Purple
-    [const Color(0xFFFFD166), const Color(0xFFFFB347)], // Yellow to Orange
-  ];
+  Future<void> _initializeApp() async {
+    await _initializeLocation();
+    _proceedToMainApp();
+  }
+
+  Future<void> _initializeLocation() async {
+    try {
+      // Check location status
+      final locationStatus = await LocationService.checkLocationStatus();
+      print('Location status: $locationStatus');
+
+      if (locationStatus == LocationStatus.enabled) {
+        // Get current position and store it in provider
+        final position = await LocationService.getCurrentPosition();
+        if (position != null) {
+          final currentLocation = LatLng(position.latitude, position.longitude);
+          ref.read(currentLocationProvider.notifier).state = currentLocation;
+          print('Current location set: $currentLocation');
+
+          // Also update nearby users based on current location
+          _updateNearbyUsers(currentLocation);
+        }
+      } else if (!_locationDialogShown) {
+        // Show location dialog if not enabled
+        if (mounted) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            _showLocationDialog();
+          });
+        }
+        return; // Wait for user action
+      }
+    } catch (e) {
+      print('Error initializing location: $e');
+    }
+  }
+
+  void _updateNearbyUsers(LatLng currentLocation) {
+    // This is where you would fetch real nearby users from your backend
+    // For now, we'll just update the provider with mock data
+    final nearbyUsers = [
+      LatLng(currentLocation.latitude + 0.01, currentLocation.longitude + 0.01),
+      LatLng(currentLocation.latitude - 0.01, currentLocation.longitude - 0.01),
+      LatLng(currentLocation.latitude + 0.02, currentLocation.longitude),
+    ];
+    ref.read(nearbyUsersProvider.notifier).state = nearbyUsers;
+  }
+
+  void _proceedToMainApp() {
+    if (mounted) {
+      setState(() {
+        _isCheckingLocation = false;
+        _initializationComplete = true;
+      });
+    }
+  }
+
+  void _showLocationDialog() {
+    _locationDialogShown = true;
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => LocationEnableDialog(
+        isFirstTime: true,
+        onTurnOn: _handleTurnOn,
+        onCancel: () {
+          _proceedToMainApp();
+          Navigator.pop(context);
+        },
+      ),
+    );
+  }
+
+  Future<void> _handleTurnOn() async {
+    Navigator.pop(context); // Close dialog
+
+    try {
+      bool success = false;
+
+      // First request permission
+      success = await LocationService.requestLocationPermission();
+
+      // If permission granted, try to enable location services and get location
+      if (success) {
+        success = await LocationService.turnOnLocationDirectly();
+
+        if (success) {
+          // Get current position after enabling
+          final position = await LocationService.getCurrentPosition();
+          if (position != null) {
+            final currentLocation = LatLng(position.latitude, position.longitude);
+            ref.read(currentLocationProvider.notifier).state = currentLocation;
+            _updateNearbyUsers(currentLocation);
+            _showSuccessMessage();
+          }
+        }
+      }
+
+      if (!success) {
+        _showErrorMessage();
+      }
+    } catch (e) {
+      print('Error handling location turn on: $e');
+      _showErrorMessage();
+    } finally {
+      _proceedToMainApp();
+    }
+  }
+
+  void _showSuccessMessage() {
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Location enabled successfully!"),
+          backgroundColor: Colors.green,
+          duration: Duration(seconds: 2),
+        ),
+      );
+    }
+  }
+
+  void _showErrorMessage() {
+    if (mounted) {
+      showDialog(
+        context: context,
+        barrierDismissible: true,
+        builder: (context) => AlertDialog(
+          title: const Text("Location Required"),
+          content: const Text("Please enable location services to use all features of Chattrix."),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text("Continue Anyway"),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context);
+                LocationService.openLocationSettings();
+              },
+              child: const Text("Open Settings"),
+            ),
+          ],
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    if (_initializationComplete) {
+      return const MainApp();
+    }
+
+    return _buildSplashScreen();
+  }
+
+  Widget _buildSplashScreen() {
+    return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.bolt, size: 80, color: Color(0xFF7B61FF)),
+            const SizedBox(height: 20),
+            const Text(
+              'CHATTRIX',
+              style: TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF7B61FF),
+              ),
+            ),
+            const SizedBox(height: 20),
+            CircularProgressIndicator(
+              valueColor: AlwaysStoppedAnimation(const Color(0xFF7B61FF)),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              _isCheckingLocation ? 'Setting up location...' : 'Setting up your experience...',
+              style: const TextStyle(
+                fontSize: 14,
+                color: Colors.grey,
+              ),
+            ),
+            if (_isCheckingLocation) ...[
+              const SizedBox(height: 20),
+              TextButton(
+                onPressed: _proceedToMainApp,
+                child: const Text(
+                  'Skip Location Setup',
+                  style: TextStyle(
+                    color: Colors.grey,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class MainApp extends ConsumerWidget {
+  const MainApp({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final currentIndex = ref.watch(currentTabIndexProvider);
     final isDarkMode = ref.watch(isDarkModeProvider);
 
+    final List<Widget> _pages = [
+      const NearbyPage(),
+      const MatchPage(),
+      const SocialFeedPage(),
+      const MessagesPage(),
+      const FriendsPage(),
+    ];
+
+    final List<List<Color>> _activeGradients = [
+      [const Color(0xFFFF6B9D), const Color(0xFFFF8E53)],
+      [const Color(0xFFFF6B9D), const Color(0xFFE84393)],
+      [const Color(0xFFFF6B6B), const Color(0xFFFFD166)],
+      [const Color(0xFF00D4FF), const Color(0xFF0099FF)],
+      [const Color(0xFF9C88FF), const Color(0xFF7B61FF)],
+    ];
+
     return Scaffold(
-      body: _pages[_currentIndex],
+      body: _pages[currentIndex],
       bottomNavigationBar: Container(
         height: 85,
         decoration: BoxDecoration(
@@ -119,13 +339,12 @@ class _MainAppState extends ConsumerState<MainApp> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: List.generate(5, (index) {
-            final isActive = _currentIndex == index;
+            final isActive = currentIndex == index;
             return GestureDetector(
-              onTap: () => setState(() => _currentIndex = index),
+              onTap: () => ref.read(currentTabIndexProvider.notifier).state = index,
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  // Animated Container for icon background
                   AnimatedContainer(
                     duration: const Duration(milliseconds: 300),
                     width: isActive ? 55 : 45,
@@ -170,9 +389,7 @@ class _MainAppState extends ConsumerState<MainApp> {
                         Center(
                           child: _buildTrendyIcon(index, isActive, isDarkMode),
                         ),
-
-                        // Notification badges
-                        if ((index == 2 || index == 3) && isActive)
+                        if ((index == 3 || index == 4) && isActive)
                           Positioned(
                             top: 5,
                             right: 5,
@@ -191,7 +408,7 @@ class _MainAppState extends ConsumerState<MainApp> {
                               ),
                               child: Center(
                                 child: Text(
-                                  index == 2 ? '5' : '3',
+                                  index == 3 ? '5' : '3',
                                   style: const TextStyle(
                                     color: Colors.white,
                                     fontSize: 8,
@@ -204,8 +421,6 @@ class _MainAppState extends ConsumerState<MainApp> {
                       ],
                     ),
                   ),
-
-                  // Active indicator with label
                   const SizedBox(height: 4),
                   AnimatedContainer(
                     duration: const Duration(milliseconds: 300),
@@ -241,18 +456,12 @@ class _MainAppState extends ConsumerState<MainApp> {
     final iconColor = isActive ? Colors.white : (isDarkMode ? Colors.grey.shade400 : Colors.grey.shade600);
 
     switch (index) {
-      case 0: // Nearby - Location icon
-        return Icon(Icons.location_on_rounded, size: iconSize, color: iconColor);
-      case 1: // Match - Heart icon
-        return Icon(Icons.favorite_rounded, size: iconSize, color: iconColor);
-      case 2: // Messages - Chat icon
-        return Icon(Icons.forum_rounded, size: iconSize, color: iconColor);
-      case 3: // Friends - People icon
-        return Icon(Icons.diversity_3_rounded, size: iconSize, color: iconColor);
-      case 4: // Profile - Person icon
-        return Icon(Icons.account_circle_rounded, size: iconSize, color: iconColor);
-      default:
-        return const Icon(Icons.circle);
+      case 0: return Icon(Icons.location_on_rounded, size: iconSize, color: iconColor);
+      case 1: return Icon(Icons.favorite_rounded, size: iconSize, color: iconColor);
+      case 2: return Icon(Icons.rocket_launch_rounded, size: iconSize, color: iconColor);
+      case 3: return Icon(Icons.forum_rounded, size: iconSize, color: iconColor);
+      case 4: return Icon(Icons.diversity_3_rounded, size: iconSize, color: iconColor);
+      default: return const Icon(Icons.circle);
     }
   }
 
@@ -260,9 +469,9 @@ class _MainAppState extends ConsumerState<MainApp> {
     switch (index) {
       case 0: return 'Nearby';
       case 1: return 'Match';
-      case 2: return 'Chat';
-      case 3: return 'Friends';
-      case 4: return 'Profile';
+      case 2: return 'Social';
+      case 3: return 'Chat';
+      case 4: return 'Friends';
       default: return '';
     }
   }

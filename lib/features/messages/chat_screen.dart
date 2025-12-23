@@ -7,8 +7,11 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:permission_handler/permission_handler.dart';
 import '../../core/models/user_profile.dart';
+import '../nearby/nearby_page.dart'; // Import your nearby page
 
 // Provider for favorite users
+import '../user_profile_page/user_profile_page.dart';
+
 final favoriteUsersProvider = StateNotifierProvider<FavoriteUsersNotifier, List<UserProfile>>((ref) {
   return FavoriteUsersNotifier();
 });
@@ -49,6 +52,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with SingleTickerProvid
   late AnimationController _animationController;
   bool _isInitialAnimationComplete = false;
   bool _isAutoScrolling = false;
+
+  // WhatsApp background image URL
+  final String _backgroundImageUrl = 'https://drive.google.com/file/d/1UQ9SncEjo3owb5RbzC7URId3guMkmbdQ/view?usp=drive_link';
 
   @override
   void initState() {
@@ -339,6 +345,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with SingleTickerProvid
     super.dispose();
   }
 
+  // In chat_screen.dart
+  void _navigateToUserProfile() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => UserProfilePage(user: widget.user),
+      ),
+    );
+  }
+
   void _sendMessage() {
     final text = _messageController.text.trim();
     if (text.isEmpty) return;
@@ -390,6 +406,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with SingleTickerProvid
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
+      isScrollControlled: true, // Add this to make it scrollable
       builder: (context) {
         return Container(
           margin: const EdgeInsets.all(16),
@@ -407,103 +424,197 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with SingleTickerProvid
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Profile option
-              _MenuOption(
-                icon: Icons.person_outline_rounded,
-                title: 'View Profile',
-                subtitle: 'See ${widget.user.name}\'s complete profile',
-                onTap: () {
-                  Navigator.pop(context);
-                  _viewProfile();
-                },
+              // Header with user info
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(color: Colors.grey[200]!),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 24,
+                      backgroundImage: NetworkImage(widget.user.photos.first),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            widget.user.name,
+                            style: GoogleFonts.poppins(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.black87,
+                            ),
+                          ),
+                          Text(
+                            'Chat Options',
+                            style: GoogleFonts.inter(
+                              fontSize: 12,
+                              color: Colors.grey[600],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
 
-              // Favorite/Unfavorite option
-              _MenuOption(
-                icon: isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                title: isFavorite ? 'Remove from Favorites' : 'Add to Favorites',
-                subtitle: isFavorite ? 'Remove from your favorites' : 'Save this conversation to favorites',
-                color: isFavorite ? Colors.red : null,
-                onTap: () {
-                  Navigator.pop(context);
-                  if (isFavorite) {
-                    _removeFromFavorites();
-                  } else {
-                    _addToFavorites();
-                  }
-                },
+              // Scrollable options
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.of(context).size.height * 0.6, // Limit height
+                ),
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // Profile option
+                      _MenuOption(
+                        icon: Icons.person_outline_rounded,
+                        title: 'View Profile',
+                        subtitle: 'See ${widget.user.name}\'s complete profile',
+                        onTap: () {
+                          Navigator.pop(context);
+                          _navigateToUserProfile();
+                        },
+                      ),
+
+                      // Favorite/Unfavorite option
+                      _MenuOption(
+                        icon: isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                        title: isFavorite ? 'Remove from Favorites' : 'Add to Favorites',
+                        subtitle: isFavorite ? 'Remove from your favorites' : 'Save this conversation to favorites',
+                        color: isFavorite ? Colors.red : null,
+                        onTap: () {
+                          Navigator.pop(context);
+                          if (isFavorite) {
+                            _removeFromFavorites();
+                          } else {
+                            _addToFavorites();
+                          }
+                        },
+                      ),
+
+                      // Mute notifications
+                      _MenuOption(
+                        icon: Icons.notifications_off_outlined,
+                        title: 'Mute Notifications',
+                        subtitle: 'Stop receiving notifications from ${widget.user.name}',
+                        onTap: () {
+                          Navigator.pop(context);
+                          _muteNotifications();
+                        },
+                      ),
+
+                      // Search in chat
+                      _MenuOption(
+                        icon: Icons.search_rounded,
+                        title: 'Search in Chat',
+                        subtitle: 'Find specific messages in this conversation',
+                        onTap: () {
+                          Navigator.pop(context);
+                          _searchInChat();
+                        },
+                      ),
+
+                      // Export chat as PDF
+                      _MenuOption(
+                        icon: Icons.file_download_outlined,
+                        title: 'Export Chat as PDF',
+                        subtitle: 'Save this conversation as PDF file',
+                        onTap: () {
+                          Navigator.pop(context);
+                          _exportChatAsPdf();
+                        },
+                      ),
+
+                      // Clear chat
+                      _MenuOption(
+                        icon: Icons.delete_outline_rounded,
+                        title: 'Clear Chat',
+                        subtitle: 'Delete all messages in this conversation',
+                        color: Colors.orange,
+                        onTap: () {
+                          Navigator.pop(context);
+                          _clearChat();
+                        },
+                      ),
+
+                      // Block user - Moved up and made more prominent
+                      Container(
+                        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: Colors.red[50],
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: Colors.red[100]!),
+                        ),
+                        child: _MenuOption(
+                          icon: Icons.block_rounded,
+                          title: 'Block User',
+                          subtitle: 'Block ${widget.user.name} and stop receiving messages',
+                          color: Colors.red,
+                          onTap: () {
+                            Navigator.pop(context);
+                            _blockUser();
+                          },
+                        ),
+                      ),
+
+                      // Report user
+                      Container(
+                        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: Colors.red[50],
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: Colors.red[100]!),
+                        ),
+                        child: _MenuOption(
+                          icon: Icons.flag_outlined,
+                          title: 'Report User',
+                          subtitle: 'Report ${widget.user.name} for inappropriate behavior',
+                          color: Colors.red,
+                          onTap: () {
+                            Navigator.pop(context);
+                            _reportUser();
+                          },
+                        ),
+                      ),
+
+                      const SizedBox(height: 16),
+                    ],
+                  ),
+                ),
               ),
 
-              // Mute notifications
-              _MenuOption(
-                icon: Icons.notifications_off_outlined,
-                title: 'Mute Notifications',
-                subtitle: 'Stop receiving notifications from ${widget.user.name}',
-                onTap: () {
-                  Navigator.pop(context);
-                  _muteNotifications();
-                },
+              // Cancel button - Always visible at bottom
+              Container(
+                width: double.infinity,
+                margin: const EdgeInsets.all(16),
+                child: ElevatedButton(
+                  onPressed: () => Navigator.pop(context),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.grey[100],
+                    foregroundColor: Colors.grey[700],
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                  ),
+                  child: Text(
+                    'Cancel',
+                    style: GoogleFonts.inter(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
               ),
-
-              // Search in chat
-              _MenuOption(
-                icon: Icons.search_rounded,
-                title: 'Search in Chat',
-                subtitle: 'Find specific messages in this conversation',
-                onTap: () {
-                  Navigator.pop(context);
-                  _searchInChat();
-                },
-              ),
-
-              // Export chat as PDF
-              _MenuOption(
-                icon: Icons.file_download_outlined,
-                title: 'Export Chat as PDF',
-                subtitle: 'Save this conversation as PDF file',
-                onTap: () {
-                  Navigator.pop(context);
-                  _exportChatAsPdf();
-                },
-              ),
-
-              // Clear chat
-              _MenuOption(
-                icon: Icons.delete_outline_rounded,
-                title: 'Clear Chat',
-                subtitle: 'Delete all messages in this conversation',
-                color: Colors.orange,
-                onTap: () {
-                  Navigator.pop(context);
-                  _clearChat();
-                },
-              ),
-
-              // Block user
-              _MenuOption(
-                icon: Icons.block_rounded,
-                title: 'Block User',
-                subtitle: 'Block ${widget.user.name} and stop receiving messages',
-                color: Colors.red,
-                onTap: () {
-                  Navigator.pop(context);
-                  _blockUser();
-                },
-              ),
-
-              // Report user
-              _MenuOption(
-                icon: Icons.flag_outlined,
-                title: 'Report User',
-                subtitle: 'Report ${widget.user.name} for inappropriate behavior',
-                color: Colors.red,
-                onTap: () {
-                  Navigator.pop(context);
-                  _reportUser();
-                },
-              ),
-
-              const SizedBox(height: 8),
             ],
           ),
         );
@@ -512,12 +623,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with SingleTickerProvid
   }
 
   void _viewProfile() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Opening ${widget.user.name}\'s profile'),
-        duration: const Duration(seconds: 1),
-      ),
-    );
+    _navigateToUserProfile(); // Use the same navigation method
   }
 
   void _addToFavorites() {
@@ -546,7 +652,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with SingleTickerProvid
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text('Notifications muted'),
-        duration: const Duration(seconds: 1),
+        duration: Duration(seconds: 1),
       ),
     );
   }
@@ -842,34 +948,44 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with SingleTickerProvid
           icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.black),
           onPressed: _navigateBack,
         ),
-        title: Row(
-          children: [
-            CircleAvatar(
-              radius: 18,
-              backgroundImage: NetworkImage(widget.user.photos.first),
-            ),
-            const SizedBox(width: 12),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  widget.user.name,
-                  style: GoogleFonts.poppins(
-                    color: Colors.black,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                  ),
+        title: GestureDetector(
+          onTap: _navigateToUserProfile,
+          child: Row(
+            children: [
+              // Clickable Avatar
+              GestureDetector(
+                onTap: _navigateToUserProfile,
+                child: CircleAvatar(
+                  radius: 18,
+                  backgroundImage: NetworkImage(widget.user.photos.first),
                 ),
-                Text(
-                  _isAutoScrolling ? 'Reading messages...' : 'Active 23m ago',
-                  style: GoogleFonts.inter(
-                    color: Colors.grey[600],
-                    fontSize: 12,
-                  ),
+              ),
+              const SizedBox(width: 12),
+              // Clickable Name and Status
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      widget.user.name,
+                      style: GoogleFonts.poppins(
+                        color: Colors.black,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    Text(
+                      _isAutoScrolling ? 'Reading messages...' : 'Active 23m ago',
+                      style: GoogleFonts.inter(
+                        color: Colors.grey[600],
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          ],
+              ),
+            ],
+          ),
         ),
         actions: [
           // Favorite star icon
@@ -906,31 +1022,45 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with SingleTickerProvid
             ),
         ],
       ),
-      body: Column(
-        children: [
-          // Messages list
-          Expanded(
-            child: Stack(
-              children: [
-                _isInitialAnimationComplete
-                    ? _buildMessagesList()
-                    : _buildAnimatedMessagesList(),
-
-                // Overlay to prevent user interaction during auto-scroll
-                if (_isAutoScrolling)
-                  Container(
-                    color: Colors.transparent,
-                  ),
-              ],
+      body: Container(
+        // WhatsApp-like background with the provided image
+        decoration: BoxDecoration(
+          image: DecorationImage(
+            image: NetworkImage(_backgroundImageUrl),
+            fit: BoxFit.cover,
+            // Add a slight color overlay to make messages more readable
+            colorFilter: ColorFilter.mode(
+              Colors.black.withOpacity(0.03), // Very subtle overlay
+              BlendMode.darken,
             ),
           ),
+        ),
+        child: Column(
+          children: [
+            // Messages list
+            Expanded(
+              child: Stack(
+                children: [
+                  _isInitialAnimationComplete
+                      ? _buildMessagesList()
+                      : _buildAnimatedMessagesList(),
 
-          // Emoji picker
-          if (_showEmojiPicker) _buildEmojiPicker(),
+                  // Overlay to prevent user interaction during auto-scroll
+                  if (_isAutoScrolling)
+                    Container(
+                      color: Colors.transparent,
+                    ),
+                ],
+              ),
+            ),
 
-          // Message input (disabled during auto-scroll)
-          _buildMessageInput(),
-        ],
+            // Emoji picker
+            if (_showEmojiPicker) _buildEmojiPicker(),
+
+            // Message input (disabled during auto-scroll)
+            _buildMessageInput(),
+          ],
+        ),
       ),
     );
   }
@@ -1165,8 +1295,8 @@ class ChatBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final senderColor = const Color(0xFFFFE6E6);
-    final receiverColor = Colors.grey[100]!;
+    final senderColor = const Color(0xFFDCF8C6); // WhatsApp-like green for sent messages
+    final receiverColor = Colors.white; // White for received messages
 
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 4),
@@ -1194,14 +1324,21 @@ class ChatBubble extends StatelessWidget {
                   bottomLeft: message.isSentByMe ? const Radius.circular(18) : const Radius.circular(4),
                   bottomRight: message.isSentByMe ? const Radius.circular(4) : const Radius.circular(18),
                 ),
-                border: message.isSentByMe ? null : Border.all(color: Colors.grey[200]!),
+                border: message.isSentByMe ? null : Border.all(color: Colors.grey[300]!),
                 boxShadow: showAnimation ? [
                   BoxShadow(
                     color: Colors.black.withOpacity(0.05),
                     blurRadius: 8,
                     offset: const Offset(0, 2),
                   ),
-                ] : null,
+                ] : [
+                  // Subtle shadow for better visibility on background
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.05),
+                    blurRadius: 2,
+                    offset: const Offset(0, 1),
+                  ),
+                ],
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1232,7 +1369,7 @@ class ChatBubble extends StatelessWidget {
               margin: const EdgeInsets.only(left: 8, top: 2),
               child: const Icon(
                 Icons.check_circle_rounded,
-                color: Color(0xFF0095F6),
+                color: Color(0xFF34B7F1), // WhatsApp blue color
                 size: 14,
               ),
             ),
@@ -1270,23 +1407,26 @@ class _MenuOption extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
+      dense: true, // Make it more compact
+      visualDensity: VisualDensity.compact, // Reduce visual density
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       leading: Container(
-        width: 40,
-        height: 40,
+        width: 36, // Slightly smaller
+        height: 36,
         decoration: BoxDecoration(
           color: (color ?? Colors.grey[800])!.withOpacity(0.1),
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(8),
         ),
         child: Icon(
           icon,
           color: color ?? Colors.grey[700],
-          size: 20,
+          size: 18, // Slightly smaller icon
         ),
       ),
       title: Text(
         title,
         style: GoogleFonts.poppins(
-          fontSize: 16,
+          fontSize: 14, // Slightly smaller font
           fontWeight: FontWeight.w500,
           color: color ?? Colors.black87,
         ),
@@ -1294,9 +1434,11 @@ class _MenuOption extends StatelessWidget {
       subtitle: Text(
         subtitle,
         style: GoogleFonts.inter(
-          fontSize: 12,
+          fontSize: 11, // Slightly smaller font
           color: Colors.grey[600],
         ),
+        maxLines: 1, // Single line to save space
+        overflow: TextOverflow.ellipsis,
       ),
       onTap: onTap,
     );

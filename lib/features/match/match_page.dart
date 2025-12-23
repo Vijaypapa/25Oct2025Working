@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../messages/chat_screen.dart';
 import '../../core/models/user_profile.dart';
 import '../../core/providers.dart';
+import 'trending_profile_page.dart';
 
 class MatchPage extends ConsumerStatefulWidget {
   const MatchPage({super.key});
@@ -313,181 +314,45 @@ class _MatchPageState extends ConsumerState<MatchPage> {
     ),
   ];
 
-  final ScrollController _scrollController = ScrollController();
-  bool _showHeader = true;
-  double _lastScrollOffset = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    _scrollController.addListener(_scrollListener);
-  }
-
-  @override
-  void dispose() {
-    _scrollController.removeListener(_scrollListener);
-    _scrollController.dispose();
-    super.dispose();
-  }
-
-  void _scrollListener() {
-    final currentOffset = _scrollController.offset;
-
-    if (currentOffset <= 0) {
-      if (!_showHeader) {
-        setState(() => _showHeader = true);
-      }
-    } else if (currentOffset > _lastScrollOffset && currentOffset > 50) {
-      if (_showHeader) {
-        setState(() => _showHeader = false);
-      }
-    } else if (currentOffset < _lastScrollOffset && currentOffset < 100) {
-      if (!_showHeader) {
-        setState(() => _showHeader = true);
-      }
-    }
-
-    _lastScrollOffset = currentOffset;
-  }
-
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        title: Text(
-          'AI Matching',
-          style: GoogleFonts.poppins(
-            fontSize: 24,
-            fontWeight: FontWeight.w700,
-            color: Colors.black,
-          ),
-        ),
+    return WillPopScope(
+      onWillPop: () async {
+        // Navigate to NearbyPage (home) when back button is pressed
+        ref.read(currentTabIndexProvider.notifier).state = 0;
+        return false; // Prevent default back behavior
+      },
+      child: Scaffold(
         backgroundColor: Colors.white,
-        elevation: 0,
-        centerTitle: true,
-      ),
-      body: Column(
-        children: [
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 300),
-            height: _showHeader ? 120 : 0,
-            child: AnimatedOpacity(
-              duration: const Duration(milliseconds: 300),
-              opacity: _showHeader ? 1 : 0,
-              child: _buildFancyWelcomeHeader(),
+        appBar: AppBar(
+          title: Text(
+            'AI Matching',
+            style: GoogleFonts.poppins(
+              fontSize: 24,
+              fontWeight: FontWeight.w700,
+              color: Colors.black,
             ),
           ),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: GridView.builder(
-                controller: _scrollController,
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 16,
-                  mainAxisSpacing: 16,
-                  childAspectRatio: 0.8,
-                ),
-                itemCount: _aiCategories.length,
-                itemBuilder: (context, index) {
-                  return _AIMatchCategoryCard(category: _aiCategories[index]);
-                },
-              ),
+          backgroundColor: Colors.white,
+          elevation: 0,
+          centerTitle: true,
+          automaticallyImplyLeading: false,
+        ),
+        body: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: GridView.builder(
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              crossAxisSpacing: 16,
+              mainAxisSpacing: 16,
+              childAspectRatio: 0.8,
             ),
+            itemCount: _aiCategories.length,
+            itemBuilder: (context, index) {
+              return _AIMatchCategoryCard(category: _aiCategories[index]);
+            },
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildFancyWelcomeHeader() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Colors.purple.shade50,
-            Colors.pink.shade50,
-            Colors.blue.shade50,
-          ],
         ),
-        borderRadius: const BorderRadius.only(
-          bottomLeft: Radius.circular(25),
-          bottomRight: Radius.circular(25),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.purple.withOpacity(0.1),
-            blurRadius: 20,
-            spreadRadius: 2,
-            offset: const Offset(0, 5),
-          ),
-        ],
-      ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 50,
-                height: 50,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [Colors.purple.shade400, Colors.pink.shade400],
-                  ),
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.purple.withOpacity(0.3),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: const Icon(
-                  Icons.auto_awesome_rounded,
-                  color: Colors.white,
-                  size: 24,
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Find Your Tribe',
-                      style: GoogleFonts.poppins(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w800,
-                        foreground: Paint()
-                          ..shader = LinearGradient(
-                            colors: [
-                              Colors.purple.shade700,
-                              Colors.pink.shade600,
-                            ],
-                          ).createShader(const Rect.fromLTWH(0, 0, 200, 70)),
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Discover people who share your unique passions and interests',
-                      style: GoogleFonts.inter(
-                        fontSize: 12,
-                        color: Colors.grey[700],
-                        fontWeight: FontWeight.w400,
-                      ),
-                      maxLines: 2,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ],
       ),
     );
   }
@@ -721,57 +586,65 @@ class _CategoryUsersPageState extends ConsumerState<CategoryUsersPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              widget.category.backgroundColor.colors.first,
-              widget.category.backgroundColor.colors.last,
-              Colors.black.withOpacity(0.9),
-            ],
-            stops: const [0.0, 0.3, 1.0],
+    return WillPopScope(
+      onWillPop: () async {
+        // Simply pop back to MatchPage
+        Navigator.of(context).pop();
+        return false;
+      },
+      child: Scaffold(
+        body: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                widget.category.backgroundColor.colors.first,
+                widget.category.backgroundColor.colors.last,
+                Colors.black.withOpacity(0.9),
+              ],
+              stops: const [0.0, 0.3, 1.0],
+            ),
           ),
-        ),
-        child: CustomScrollView(
-          slivers: [
-            // Compact Header with Interests
-            SliverAppBar(
-              expandedHeight: 140,
-              floating: false,
-              pinned: true,
-              flexibleSpace: FlexibleSpaceBar(
-                background: _buildHeaderWithInterests(),
+          child: CustomScrollView(
+            slivers: [
+              // Compact Header with Interests
+              SliverAppBar(
+                expandedHeight: 140,
+                floating: false,
+                pinned: true,
+                flexibleSpace: FlexibleSpaceBar(
+                  background: _buildHeaderWithInterests(),
+                ),
+                backgroundColor: Colors.transparent,
+                leading: _buildBackButton(),
               ),
-              backgroundColor: Colors.transparent,
-              leading: _buildBackButton(),
-            ),
 
-            // Users Grid
-            SliverPadding(
-              padding: const EdgeInsets.all(16),
-              sliver: SliverGrid(
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 12,
-                  mainAxisSpacing: 12,
-                  childAspectRatio: 0.7,
-                ),
-                delegate: SliverChildBuilderDelegate(
-                      (context, index) {
-                    return _CompactUserCard(
-                      user: _categoryUsers[index],
-                      onChat: () => _connectUser(context, ref, _categoryUsers[index]),
-                      onRemove: () => _removeUser(_categoryUsers[index]),
-                    );
-                  },
-                  childCount: _categoryUsers.length,
+              // Users Grid
+              SliverPadding(
+                padding: const EdgeInsets.all(16),
+                sliver: SliverGrid(
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    crossAxisSpacing: 12,
+                    mainAxisSpacing: 12,
+                    childAspectRatio: 0.7,
+                  ),
+                  delegate: SliverChildBuilderDelegate(
+                        (context, index) {
+                      return _CompactUserCard(
+                        user: _categoryUsers[index],
+                        onChat: () => _connectUser(context, ref, _categoryUsers[index]),
+                        onRemove: () => _removeUser(_categoryUsers[index]),
+                        category: widget.category,
+                      );
+                    },
+                    childCount: _categoryUsers.length,
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -906,165 +779,211 @@ class _CompactUserCard extends StatelessWidget {
   final CategoryUser user;
   final VoidCallback onChat;
   final VoidCallback onRemove;
+  final AIMatchCategory category;
 
   const _CompactUserCard({
     required this.user,
     required this.onChat,
     required this.onRemove,
+    required this.category,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withOpacity(0.2)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.3),
-            blurRadius: 15,
-            spreadRadius: 2,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Stack(
-        children: [
-          // User Image
-          Container(
-            width: double.infinity,
-            height: double.infinity,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              image: DecorationImage(
-                image: NetworkImage(user.image),
-                fit: BoxFit.cover,
+    return GestureDetector(
+      onTap: () {
+        _openTrendingProfile(context, user, category);
+      },
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white.withOpacity(0.1),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: Colors.white.withOpacity(0.2)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.3),
+              blurRadius: 15,
+              spreadRadius: 2,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+        child: Stack(
+          children: [
+            // User Image
+            Container(
+              width: double.infinity,
+              height: double.infinity,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                image: DecorationImage(
+                  image: NetworkImage(user.image),
+                  fit: BoxFit.cover,
+                ),
               ),
             ),
-          ),
 
-          // Gradient overlay for better text visibility
-          Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              gradient: LinearGradient(
-                begin: Alignment.bottomCenter,
-                end: Alignment.topCenter,
-                colors: [
-                  Colors.black.withOpacity(0.8),
-                  Colors.transparent,
-                  Colors.transparent,
-                  Colors.black.withOpacity(0.3),
-                ],
-              ),
-            ),
-          ),
-
-          // User info at bottom
-          Positioned(
-            bottom: 8,
-            left: 8,
-            right: 8,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Text(
-                      user.name,
-                      style: GoogleFonts.poppins(
-                        color: Colors.white,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      '${user.age}',
-                      style: GoogleFonts.inter(
-                        color: Colors.white.withOpacity(0.8),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w400,
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    if (user.isVerified)
-                      const Icon(
-                        Icons.verified_rounded,
-                        color: Colors.blue,
-                        size: 12,
-                      ),
+            // Gradient overlay for better text visibility
+            Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                gradient: LinearGradient(
+                  begin: Alignment.bottomCenter,
+                  end: Alignment.topCenter,
+                  colors: [
+                    Colors.black.withOpacity(0.8),
+                    Colors.transparent,
+                    Colors.transparent,
+                    Colors.black.withOpacity(0.3),
                   ],
                 ),
-              ],
-            ),
-          ),
-
-          // Compatibility badge
-          Positioned(
-            top: 8,
-            left: 8,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                color: Colors.black.withOpacity(0.7),
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.5),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
               ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
+            ),
+
+            // User info at bottom
+            Positioned(
+              bottom: 8,
+              left: 8,
+              right: 8,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(
-                    Icons.favorite_rounded,
-                    color: _getCompatibilityColor(user.compatibility),
-                    size: 12,
+                  Row(
+                    children: [
+                      Text(
+                        user.name,
+                        style: GoogleFonts.poppins(
+                          color: Colors.white,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        '${user.age}',
+                        style: GoogleFonts.inter(
+                          color: Colors.white.withOpacity(0.8),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      if (user.isVerified)
+                        const Icon(
+                          Icons.verified_rounded,
+                          color: Colors.blue,
+                          size: 12,
+                        ),
+                    ],
                   ),
-                  const SizedBox(width: 4),
-                  Text(
-                    '${user.compatibility}%',
-                    style: GoogleFonts.poppins(
-                      color: Colors.white,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
+                  const SizedBox(height: 4),
+                  // Shared interests preview
+                  if (user.sharedInterests.isNotEmpty)
+                    Text(
+                      user.sharedInterests.take(2).join(' • '),
+                      style: GoogleFonts.inter(
+                        color: Colors.white.withOpacity(0.7),
+                        fontSize: 10,
+                        fontWeight: FontWeight.w400,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
+                ],
+              ),
+            ),
+
+            // Compatibility badge
+            Positioned(
+              top: 8,
+              left: 8,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: Colors.black.withOpacity(0.7),
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.5),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.favorite_rounded,
+                      color: _getCompatibilityColor(user.compatibility),
+                      size: 12,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      '${user.compatibility}%',
+                      style: GoogleFonts.poppins(
+                        color: Colors.white,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            // Category icon badge
+            Positioned(
+              top: 8,
+              right: 8,
+              child: Container(
+                width: 24,
+                height: 24,
+                decoration: BoxDecoration(
+                  color: Colors.black.withOpacity(0.7),
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.5),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Icon(
+                  category.icon,
+                  color: Colors.white,
+                  size: 12,
+                ),
+              ),
+            ),
+
+            // Action buttons - Vertical center right with tap protection
+            Positioned(
+              right: 8,
+              top: 0,
+              bottom: 0,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  // Remove button with glow effect
+                  _ActionButton(
+                    icon: Icons.close_rounded,
+                    onTap: onRemove,
+                    color: Colors.red,
+                  ),
+                  const SizedBox(height: 16),
+                  // Chat button with glow effect
+                  _ActionButton(
+                    icon: Icons.chat_rounded,
+                    onTap: onChat,
+                    color: Colors.green,
                   ),
                 ],
               ),
             ),
-          ),
-
-          // Action buttons - Vertical center right
-          Positioned(
-            right: 8,
-            top: 0,
-            bottom: 0,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                // Remove button with glow effect
-                _ActionButton(
-                  icon: Icons.close_rounded,
-                  onTap: onRemove,
-                  color: Colors.red,
-                ),
-                const SizedBox(height: 16),
-                // Chat button with glow effect
-                _ActionButton(
-                  icon: Icons.chat_rounded,
-                  onTap: onChat,
-                  color: Colors.green,
-                ),
-              ],
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -1074,6 +993,19 @@ class _CompactUserCard extends StatelessWidget {
     if (compatibility >= 80) return const Color(0xFF7B61FF);
     if (compatibility >= 70) return Colors.orange;
     return Colors.red;
+  }
+
+  void _openTrendingProfile(BuildContext context, CategoryUser user, AIMatchCategory category) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => TrendingProfilePage(
+          user: user,
+          category: category,
+          categoryGradient: category.backgroundColor as LinearGradient,
+        ),
+      ),
+    );
   }
 }
 

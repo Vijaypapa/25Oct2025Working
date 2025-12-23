@@ -29,44 +29,348 @@ class _MessagesPageState extends ConsumerState<MessagesPage> with SingleTickerPr
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        title: const Text(
-          'Chat',
-          style: TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.bold,
-            color: Colors.black,
+    return WillPopScope(
+      onWillPop: () async {
+        // Navigate to NearbyPage (home) when back button is pressed
+        ref.read(currentTabIndexProvider.notifier).state = 0;
+        return false; // Prevent default back behavior
+      },
+      child: Scaffold(
+        backgroundColor: Colors.white,
+        appBar: AppBar(
+          title: const Text(
+            'Chat',
+            style: TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+              color: Colors.black,
+            ),
+          ),
+          backgroundColor: Colors.white,
+          foregroundColor: Colors.black,
+          elevation: 0,
+          automaticallyImplyLeading: false,
+          bottom: TabBar(
+            controller: _tabController,
+            indicatorColor: Colors.black,
+            labelColor: Colors.black,
+            unselectedLabelColor: Colors.grey,
+            labelStyle: const TextStyle(
+              fontWeight: FontWeight.w600,
+              fontSize: 16,
+            ),
+            unselectedLabelStyle: const TextStyle(
+              fontWeight: FontWeight.normal,
+              fontSize: 16,
+            ),
+            tabs: const [
+              Tab(text: 'Messages'),
+              Tab(text: 'Reactions'),
+            ],
           ),
         ),
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
-        elevation: 0,
-        bottom: TabBar(
+        body: TabBarView(
           controller: _tabController,
-          indicatorColor: Colors.black,
-          labelColor: Colors.black,
-          unselectedLabelColor: Colors.grey,
-          labelStyle: const TextStyle(
-            fontWeight: FontWeight.w600,
-            fontSize: 16,
-          ),
-          unselectedLabelStyle: const TextStyle(
-            fontWeight: FontWeight.normal,
-            fontSize: 16,
-          ),
-          tabs: const [
-            Tab(text: 'Messages'),
-            Tab(text: 'Requests'),
+          children: [
+            _MessagesTab(),
+            _ReactionsTab(),
           ],
         ),
       ),
-      body: TabBarView(
-        controller: _tabController,
+    );
+  }
+}
+
+class _ReactionsTab extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final reactionMessages = ref.watch(reactionMessagesProvider);
+    final blockedUserIds = ref.watch(blockedUsersProvider);
+
+    // Filter out blocked users and limit to 8-10 items
+    final filteredReactions = reactionMessages
+        .where((reaction) => !blockedUserIds.contains(reaction.senderId))
+        .take(8)
+        .toList();
+
+    if (filteredReactions.isEmpty) {
+      return Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color(0xFFF8F9FA),
+              Color(0xFFE9ECEF),
+            ],
+          ),
+        ),
+        child: const Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.emoji_emotions_outlined, size: 64, color: Colors.grey),
+              SizedBox(height: 16),
+              Text(
+                'No reactions yet',
+                style: TextStyle(fontSize: 18, color: Colors.grey),
+              ),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 40.0),
+                child: Text(
+                  'When someone reacts to your messages, it will appear here',
+                  style: TextStyle(color: Colors.grey),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color(0xFFF8F9FA),
+            Color(0xFFE9ECEF),
+          ],
+        ),
+      ),
+      child: RefreshIndicator(
+        onRefresh: () async {
+          await Future.delayed(const Duration(seconds: 1));
+        },
+        child: ListView.builder(
+          padding: const EdgeInsets.all(12),
+          itemCount: filteredReactions.length,
+          itemBuilder: (context, index) {
+            final reaction = filteredReactions[index];
+            final sender = ref.watch(userProfileProvider(reaction.senderId));
+
+            return sender.when(
+              data: (user) => _ReactionListItem(
+                user: user,
+                reaction: reaction,
+              ),
+              loading: () => const _ReactionShimmerItem(),
+              error: (error, stack) => const SizedBox.shrink(),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _ReactionListItem extends ConsumerWidget {
+  final UserProfile user;
+  final Message reaction;
+
+  const _ReactionListItem({
+    required this.user,
+    required this.reaction,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isEmojiReaction = _isEmojiReaction(reaction.content);
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.03),
+            blurRadius: 4,
+            offset: const Offset(0, 1),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => ChatScreen(user: user),
+              ),
+            );
+          },
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Profile avatar
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(10),
+                    image: user.photos.isNotEmpty
+                        ? DecorationImage(
+                      image: NetworkImage(user.photos.first),
+                      fit: BoxFit.cover,
+                    )
+                        : const DecorationImage(
+                      image: AssetImage('assets/default_avatar.png'),
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+
+                // Content - Optimized and compact
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // User name with verification badge
+                      Row(
+                        children: [
+                          Text(
+                            user.name,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 15,
+                              color: Colors.black87,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(width: 6),
+                          if (user.isVerified)
+                            const Icon(Icons.verified, color: Colors.blue, size: 16),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+
+                      // Reaction content - small and compact
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: isEmojiReaction ? const Color(0xFFF0F4FF) : const Color(0xFFF8F9FA),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              reaction.content,
+                              style: TextStyle(
+                                fontSize: isEmojiReaction ? 16 : 13,
+                                color: isEmojiReaction ? const Color(0xFF667EEA) : Colors.black87,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      const SizedBox(height: 4),
+                      Text(
+                        _formatTime(reaction.timestamp),
+                        style: TextStyle(
+                          color: Colors.grey[500],
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  bool _isEmojiReaction(String content) {
+    final emojiRegex = RegExp(
+      r'(\p{Emoji_Presentation}|\p{Emoji}\uFE0F)',
+      unicode: true,
+    );
+    return emojiRegex.hasMatch(content) && content.length <= 4;
+  }
+
+  String _formatTime(DateTime timestamp) {
+    final now = DateTime.now();
+    final difference = now.difference(timestamp);
+
+    if (difference.inMinutes < 1) {
+      return 'Just now';
+    } else if (difference.inHours < 1) {
+      return '${difference.inMinutes}m ago';
+    } else if (difference.inHours < 24) {
+      return '${difference.inHours}h ago';
+    } else if (difference.inDays < 7) {
+      return '${difference.inDays}d ago';
+    } else {
+      return '${timestamp.day}/${timestamp.month}';
+    }
+  }
+}
+
+class _ReactionShimmerItem extends StatelessWidget {
+  const _ReactionShimmerItem();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _MessagesTab(),
-          _RequestsTab(),
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: Colors.grey.shade300,
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 100,
+                  height: 14,
+                  color: Colors.grey.shade300,
+                ),
+                const SizedBox(height: 8),
+                Container(
+                  width: 80,
+                  height: 24,
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade300,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Container(
+                  width: 50,
+                  height: 10,
+                  color: Colors.grey.shade300,
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -182,312 +486,6 @@ class _MessagesTab extends ConsumerWidget {
     } else {
       favourites.state = [...favourites.state, userId];
     }
-  }
-}
-
-class _RequestsTab extends ConsumerWidget {
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final pendingRequests = ref.watch(pendingRequestsProvider);
-    final pendingConnections = ref.watch(pendingConnectionsProvider);
-    final blockedUserIds = ref.watch(blockedUsersProvider);
-
-    // Filter out blocked users from requests
-    final filteredRequests = pendingRequests.where((user) => !blockedUserIds.contains(user.id)).toList();
-    final filteredConnections = pendingConnections.where((user) => !blockedUserIds.contains(user.id)).toList();
-
-    if (filteredRequests.isEmpty && filteredConnections.isEmpty) {
-      return const Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.person_add_outlined, size: 64, color: Colors.grey),
-            SizedBox(height: 16),
-            Text(
-              'No requests yet',
-              style: TextStyle(fontSize: 18, color: Colors.grey),
-            ),
-            Text(
-              'When someone sends you a request, it will appear here',
-              style: TextStyle(color: Colors.grey),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-      );
-    }
-
-    return RefreshIndicator(
-      onRefresh: () async {
-        await Future.delayed(const Duration(seconds: 1));
-      },
-      child: ListView(
-        children: [
-          if (filteredRequests.isNotEmpty) ...[
-            _SectionHeader(
-              title: 'Your Requests',
-              subtitle: 'People you\'ve sent requests to',
-            ),
-            ...filteredRequests.map((user) => _RequestListItem(user: user)),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _SectionHeader extends StatelessWidget {
-  final String title;
-  final String subtitle;
-
-  const _SectionHeader({
-    required this.title,
-    required this.subtitle,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 20, 16, 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: Colors.black87,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            subtitle,
-            style: const TextStyle(
-              fontSize: 14,
-              color: Colors.grey,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _RequestListItem extends ConsumerWidget {
-  final UserProfile user;
-
-  const _RequestListItem({required this.user});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.shade200),
-      ),
-      child: Column(
-        children: [
-          // User info section - Optimized for space
-          ListTile(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            leading: Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
-                image: user.photos.isNotEmpty
-                    ? DecorationImage(
-                  image: NetworkImage(user.photos.first),
-                  fit: BoxFit.cover,
-                )
-                    : const DecorationImage(
-                  image: AssetImage('assets/default_avatar.png'),
-                  fit: BoxFit.cover,
-                ),
-              ),
-            ),
-            title: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    user.name,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 15,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                const SizedBox(width: 4),
-                if (user.isVerified)
-                  const Icon(Icons.verified, color: Colors.blue, size: 16),
-              ],
-            ),
-            subtitle: Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Text(
-                user.bio ?? 'Want to connect with you',
-                style: TextStyle(
-                  color: Colors.grey[600],
-                  fontSize: 13,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ),
-
-          // Action buttons section - More compact
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            child: Row(
-              children: [
-                // Decline button
-                Expanded(
-                  child: SizedBox(
-                    height: 36,
-                    child: OutlinedButton(
-                      onPressed: () => _declineRequest(context, ref),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.grey,
-                        side: const BorderSide(color: Colors.grey),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        padding: EdgeInsets.zero,
-                      ),
-                      child: const Text('Ignore'),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-
-                // Accept button
-                Expanded(
-                  child: SizedBox(
-                    height: 36,
-                    child: ElevatedButton(
-                      onPressed: () => _acceptRequest(context, ref),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.black,
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        padding: EdgeInsets.zero,
-                      ),
-                      child: const Text('Add Back'),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _acceptRequest(BuildContext context, WidgetRef ref) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Add Back'),
-        content: Text('Add ${user.name} to your connections?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              // Remove from pending requests
-              final pendingRequests = ref.read(pendingRequestsProvider.notifier);
-              final currentPending = ref.read(pendingRequestsProvider);
-              pendingRequests.state = currentPending.where((u) => u.id != user.id).toList();
-
-              // Add to connected users
-              final connectedUsers = ref.read(connectedUsersProvider.notifier);
-              final currentConnected = ref.read(connectedUsersProvider);
-              if (!currentConnected.any((u) => u.id == user.id)) {
-                connectedUsers.state = [...currentConnected, user];
-              }
-
-              // Initialize message list for this user
-              final conversations = ref.read(chatConversationsProvider.notifier);
-              final currentConversations = ref.read(chatConversationsProvider);
-              if (!currentConversations.containsKey(user.id)) {
-                conversations.state = {
-                  ...currentConversations,
-                  user.id: [],
-                };
-              }
-
-              Navigator.pop(context);
-
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text('Connected with ${user.name}'),
-                  backgroundColor: Colors.green,
-                ),
-              );
-
-              // Navigate to chat screen
-              _navigateToChat(context);
-            },
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.black),
-            child: const Text('Add Back'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _declineRequest(BuildContext context, WidgetRef ref) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Ignore Connection'),
-        content: Text('Ignore connection request from ${user.name}?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              // Remove from pending requests
-              final pendingRequests = ref.read(pendingRequestsProvider.notifier);
-              final currentPending = ref.read(pendingRequestsProvider);
-              pendingRequests.state = currentPending.where((u) => u.id != user.id).toList();
-
-              Navigator.pop(context);
-
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text('Ignored connection from ${user.name}'),
-                  backgroundColor: Colors.orange,
-                ),
-              );
-            },
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-            child: const Text('Ignore'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _navigateToChat(BuildContext context) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => ChatScreen(user: user),
-      ),
-    );
   }
 }
 

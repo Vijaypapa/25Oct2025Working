@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'dart:async';
 import './models/user_profile.dart';
 import './models/verification.dart';
 import './models/message.dart';
@@ -7,6 +8,9 @@ import './models/friend_request.dart';
 import './services/message_service.dart';
 import './services/quota_service.dart';
 import './services/verification_service.dart';
+import 'models/social_post.dart';
+import '../features/social_feed/utils/mock_data.dart';
+import 'package:latlong2/latlong.dart';
 
 // Current User Provider
 final currentUserProvider = StateProvider<UserProfile>((ref) {
@@ -28,7 +32,13 @@ final currentUserProvider = StateProvider<UserProfile>((ref) {
     education: 'University',
     isFavourite: false,
     isBlocked: false,
+    flashConnectPreferences: const FlashConnectPreferences(),
   );
+});
+
+// User's Flash Connect preferences provider - ADD THIS
+final userFlashConnectPreferencesProvider = StateProvider<FlashConnectPreferences>((ref) {
+  return const FlashConnectPreferences();
 });
 
 // Chat List Provider
@@ -124,6 +134,7 @@ final pendingRequestsProvider = StateProvider<List<UserProfile>>((ref) {
       education: 'Brown University',
       isFavourite: false,
       isBlocked: false,
+      flashConnectPreferences: const FlashConnectPreferences(),
     ),
     UserProfile(
       id: '5',
@@ -143,6 +154,7 @@ final pendingRequestsProvider = StateProvider<List<UserProfile>>((ref) {
       education: 'Art School',
       isFavourite: false,
       isBlocked: false,
+      flashConnectPreferences: const FlashConnectPreferences(),
     ),
   ];
 });
@@ -172,6 +184,7 @@ class ConnectedUsersNotifier extends StateNotifier<List<UserProfile>> {
       education: 'University',
       isFavourite: false,
       isBlocked: false,
+      flashConnectPreferences: const FlashConnectPreferences(),
     ),
     UserProfile(
       id: '2',
@@ -191,6 +204,7 @@ class ConnectedUsersNotifier extends StateNotifier<List<UserProfile>> {
       education: 'Art School',
       isFavourite: true,
       isBlocked: false,
+      flashConnectPreferences: const FlashConnectPreferences(),
     ),
     UserProfile(
       id: '3',
@@ -210,6 +224,7 @@ class ConnectedUsersNotifier extends StateNotifier<List<UserProfile>> {
       education: 'MIT',
       isFavourite: false,
       isBlocked: false,
+      flashConnectPreferences: const FlashConnectPreferences(),
     ),
   ]);
 
@@ -250,6 +265,7 @@ final pendingConnectionsProvider = StateProvider<List<UserProfile>>((ref) {
       education: 'Journalism',
       isFavourite: false,
       isBlocked: false,
+      flashConnectPreferences: const FlashConnectPreferences(),
     ),
     UserProfile(
       id: '102',
@@ -269,6 +285,7 @@ final pendingConnectionsProvider = StateProvider<List<UserProfile>>((ref) {
       education: 'Computer Science',
       isFavourite: false,
       isBlocked: false,
+      flashConnectPreferences: const FlashConnectPreferences(),
     ),
     UserProfile(
       id: '103',
@@ -288,6 +305,7 @@ final pendingConnectionsProvider = StateProvider<List<UserProfile>>((ref) {
       education: 'Fashion Design',
       isFavourite: false,
       isBlocked: false,
+      flashConnectPreferences: const FlashConnectPreferences(),
     ),
   ];
 });
@@ -383,3 +401,288 @@ final appThemeProvider = Provider<ThemeData>((ref) {
     );
   }
 });
+
+// Add this provider for reaction messages
+final reactionMessagesProvider = StateProvider<List<Message>>((ref) {
+  return [
+    Message(
+      id: 'reaction_1',
+      senderId: '1', // John Doe
+      receiverId: 'current_user_id',
+      content: '❤️',
+      timestamp: DateTime.now().subtract(const Duration(minutes: 5)),
+      type: MessageType.reaction,
+      isRead: false,
+      replyToMessage: Message(
+        id: 'msg_1',
+        senderId: 'current_user_id',
+        receiverId: '1',
+        content: 'Hey John, how are you doing today?',
+        timestamp: DateTime.now().subtract(const Duration(minutes: 10)),
+        type: MessageType.text,
+        isRead: true,
+      ),
+    ),
+    Message(
+      id: 'reaction_2',
+      senderId: '2', // Sarah Smith
+      receiverId: 'current_user_id',
+      content: 'Thanks for the advice!',
+      timestamp: DateTime.now().subtract(const Duration(hours: 2)),
+      type: MessageType.text,
+      isRead: false,
+      replyToMessage: Message(
+        id: 'msg_2',
+        senderId: 'current_user_id',
+        receiverId: '2',
+        content: 'You should try that new coffee place downtown',
+        timestamp: DateTime.now().subtract(const Duration(hours: 3)),
+        type: MessageType.text,
+        isRead: true,
+      ),
+    ),
+    Message(
+      id: 'reaction_3',
+      senderId: '3', // Mike Johnson
+      receiverId: 'current_user_id',
+      content: '😂',
+      timestamp: DateTime.now().subtract(const Duration(hours: 1)),
+      type: MessageType.reaction,
+      isRead: false,
+      replyToMessage: Message(
+        id: 'msg_3',
+        senderId: 'current_user_id',
+        receiverId: '3',
+        content: 'That joke was hilarious!',
+        timestamp: DateTime.now().subtract(const Duration(hours: 1, minutes: 30)),
+        type: MessageType.text,
+        isRead: true,
+      ),
+    ),
+    Message(
+      id: 'reaction_4',
+      senderId: '101', // Sophia Martinez
+      receiverId: 'current_user_id',
+      content: '👍',
+      timestamp: DateTime.now().subtract(const Duration(days: 1)),
+      type: MessageType.reaction,
+      isRead: true,
+      replyToMessage: Message(
+        id: 'msg_4',
+        senderId: 'current_user_id',
+        receiverId: '101',
+        content: 'Great meeting you yesterday!',
+        timestamp: DateTime.now().subtract(const Duration(days: 1, hours: 2)),
+        type: MessageType.text,
+        isRead: true,
+      ),
+    ),
+    Message(
+      id: 'reaction_5',
+      senderId: '102', // Ryan Chen
+      receiverId: 'current_user_id',
+      content: 'Looking forward to it!',
+      timestamp: DateTime.now().subtract(const Duration(days: 2)),
+      type: MessageType.text,
+      isRead: true,
+      replyToMessage: Message(
+        id: 'msg_5',
+        senderId: 'current_user_id',
+        receiverId: '102',
+        content: 'We should play some games together this weekend',
+        timestamp: DateTime.now().subtract(const Duration(days: 2, hours: 1)),
+        type: MessageType.text,
+        isRead: true,
+      ),
+    ),
+  ];
+});
+
+// Provider to get user profile by ID
+final userProfileProvider = FutureProvider.family<UserProfile, String>((ref, userId) async {
+  // Get from connected users first
+  final connectedUsers = ref.watch(connectedUsersProvider);
+  final user = connectedUsers.firstWhere(
+        (user) => user.id == userId,
+    orElse: () => UserProfile(
+      id: userId,
+      name: 'Unknown User',
+      age: 0,
+      bio: '',
+      photos: [],
+      interests: [],
+      distance: 0,
+      isOnline: false,
+      lastSeen: DateTime.now(),
+      isVerified: false,
+      location: 'Unknown',
+      tags: [],
+      profession: '',
+      company: '',
+      education: '',
+      isFavourite: false,
+      isBlocked: false,
+      flashConnectPreferences: const FlashConnectPreferences(),
+    ),
+  );
+
+  return user;
+});
+
+// Provider for all messages (if you need it)
+final allMessagesProvider = Provider<List<Message>>((ref) {
+  final conversations = ref.watch(chatConversationsProvider);
+  final allMessages = <Message>[];
+
+  conversations.forEach((userId, messages) {
+    allMessages.addAll(messages);
+  });
+
+  return allMessages;
+});
+
+// Social Feed Providers
+final socialFeedPostsProvider = StateNotifierProvider<SocialFeedNotifier, List<SocialPost>>((ref) {
+  return SocialFeedNotifier();
+});
+
+final mySocialPostsProvider = StateProvider<List<SocialPost>>((ref) => []);
+
+final activeSocialPostsProvider = Provider<List<SocialPost>>((ref) {
+  final posts = ref.watch(socialFeedPostsProvider);
+  return posts.where((post) => !post.isExpired).toList();
+});
+
+// Provider for real-time connection status
+final isConnectedProvider = StateProvider<bool>((ref) => true);
+
+// Provider for new post notifications
+final newPostsCountProvider = StateProvider<int>((ref) => 0);
+
+class SocialFeedNotifier extends StateNotifier<List<SocialPost>> {
+  SocialFeedNotifier() : super([]);
+
+  void addPost(SocialPost post) {
+    state = [post, ...state];
+  }
+
+  void removePost(String postId) {
+    state = state.where((post) => post.id != postId).toList();
+  }
+
+  void likePost(String postId) {
+    state = state.map((post) {
+      if (post.id == postId) {
+        return post.copyWith(likeCount: post.likeCount + 1);
+      }
+      return post;
+    }).toList();
+  }
+
+  void unlikePost(String postId) {
+    state = state.map((post) {
+      if (post.id == postId && post.likeCount > 0) {
+        return post.copyWith(likeCount: post.likeCount - 1);
+      }
+      return post;
+    }).toList();
+  }
+
+  void incrementViewCount(String postId) {
+    state = state.map((post) {
+      if (post.id == postId) {
+        return post.copyWith(viewCount: post.viewCount + 1);
+      }
+      return post;
+    }).toList();
+  }
+
+  void updateExpiredPosts() {
+    final now = DateTime.now();
+    state = state.map((post) {
+      if (post.expiresAt.isBefore(now) && !post.isExpired) {
+        return post.copyWith(isExpired: true);
+      }
+      return post;
+    }).toList();
+  }
+
+  List<SocialPost> getActivePosts() {
+    return state.where((post) => !post.isExpired).toList();
+  }
+
+  // NEW: Add reply to a post
+  void addReply(String postId, Reply reply) {
+    state = state.map((post) {
+      if (post.id == postId) {
+        final updatedReplies = [...post.replies, reply];
+        return post.copyWith(
+          replyCount: post.replyCount + 1,
+          replies: updatedReplies,
+        );
+      }
+      return post;
+    }).toList();
+  }
+
+  // NEW: Like a reply
+  void likeReply(String postId, String replyId) {
+    state = state.map((post) {
+      if (post.id == postId) {
+        final updatedReplies = post.replies.map((reply) {
+          if (reply.id == replyId) {
+            return reply.copyWith(likeCount: reply.likeCount + 1);
+          }
+          return reply;
+        }).toList();
+        return post.copyWith(replies: updatedReplies);
+      }
+      return post;
+    }).toList();
+  }
+
+  // NEW: Update post in real-time
+  void updatePostRealtime(SocialPost updatedPost) {
+    state = state.map((post) {
+      if (post.id == updatedPost.id) {
+        return updatedPost;
+      }
+      return post;
+    }).toList();
+  }
+
+  // NEW: Add new post in real-time
+  void addNewPostRealtime(SocialPost newPost) {
+    // Check if post already exists to avoid duplicates
+    if (!state.any((post) => post.id == newPost.id)) {
+      state = [newPost, ...state];
+    }
+  }
+}
+
+// Replace the realTimeUpdatesProvider with this simplified version:
+final realTimeUpdatesProvider = Provider((ref) {
+  final socialFeedNotifier = ref.watch(socialFeedPostsProvider.notifier);
+
+  // Only simulate like updates, not new posts
+  void simulateRealTimeUpdates() {
+    // Simulate like updates every 30 seconds (optional, can be removed if not needed)
+    Timer.periodic(const Duration(seconds: 30), (timer) {
+      final posts = ref.read(socialFeedPostsProvider);
+      if (posts.isNotEmpty && posts.length > 2) {
+        final randomPost = posts[DateTime.now().millisecond % posts.length];
+        socialFeedNotifier.likePost(randomPost.id);
+      }
+    });
+  }
+
+  return simulateRealTimeUpdates;
+});
+
+// Location Provider
+final currentLocationProvider = StateProvider<LatLng?>((ref) => null);
+
+final nearbyUsersProvider = StateProvider<List<LatLng>>((ref) => []);
+
+// Add this to your existing providers.dart file
+final currentTabIndexProvider = StateProvider<int>((ref) => 0);

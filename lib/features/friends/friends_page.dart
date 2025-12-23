@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/models/user_profile.dart';
 import '../../core/providers.dart';
 import '../messages/chat_screen.dart';
+import '../user_profile_page/user_profile_page.dart';
 
 final likedUsersProvider = StateProvider<List<UserProfile>>((ref) => []);
 
@@ -79,54 +80,6 @@ final usersWhoLikedMeProvider = StateProvider<List<UserProfile>>((ref) => [
     interests: ['Education', 'Teaching', 'Books'], distance: 4.7, isOnline: false,
     lastSeen: DateTime.now(), isVerified: false, location: 'Kolkata', tags: ['Education'],
   ),
-  UserProfile(
-    id: '13', name: 'Arjun', age: 32, bio: 'Architect and urban planner',
-    photos: ['https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400'],
-    interests: ['Architecture', 'Design', 'Travel'], distance: 2.8, isOnline: true,
-    lastSeen: DateTime.now(), isVerified: true, location: 'Ahmedabad', tags: ['Creative'],
-  ),
-  UserProfile(
-    id: '14', name: 'Pooja', age: 21, bio: 'Medical student and dancer',
-    photos: ['https://images.unsplash.com/photo-1494790108755-2616b612b786?w=400'],
-    interests: ['Medicine', 'Dance', 'Music'], distance: 1.5, isOnline: false,
-    lastSeen: DateTime.now(), isVerified: false, location: 'Lucknow', tags: ['Student'],
-  ),
-  UserProfile(
-    id: '15', name: 'Sanjay', age: 35, bio: 'Investment banker and finance expert',
-    photos: ['https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400'],
-    interests: ['Finance', 'Business', 'Golf'], distance: 7.2, isOnline: true,
-    lastSeen: DateTime.now(), isVerified: true, location: 'Gurgaon', tags: ['Professional'],
-  ),
-  UserProfile(
-    id: '16', name: 'Divya', age: 27, bio: 'Chef and food blogger',
-    photos: ['https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400'],
-    interests: ['Cooking', 'Food', 'Travel'], distance: 3.9, isOnline: false,
-    lastSeen: DateTime.now(), isVerified: false, location: 'Jaipur', tags: ['Creative'],
-  ),
-  UserProfile(
-    id: '17', name: 'Raj', age: 29, bio: 'Mechanical engineer and car enthusiast',
-    photos: ['https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400'],
-    interests: ['Engineering', 'Cars', 'Technology'], distance: 5.6, isOnline: true,
-    lastSeen: DateTime.now(), isVerified: true, location: 'Chennai', tags: ['Professional'],
-  ),
-  UserProfile(
-    id: '18', name: 'Nisha', age: 24, bio: 'Journalist and writer',
-    photos: ['https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=400'],
-    interests: ['Writing', 'News', 'Politics'], distance: 2.1, isOnline: true,
-    lastSeen: DateTime.now(), isVerified: false, location: 'Delhi', tags: ['Creative'],
-  ),
-  UserProfile(
-    id: '19', name: 'Amit', age: 33, bio: 'Lawyer and legal consultant',
-    photos: ['https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400'],
-    interests: ['Law', 'Politics', 'Reading'], distance: 6.3, isOnline: false,
-    lastSeen: DateTime.now(), isVerified: true, location: 'Mumbai', tags: ['Professional'],
-  ),
-  UserProfile(
-    id: '20', name: 'Kavya', age: 22, bio: 'Fashion model and influencer',
-    photos: ['https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400'],
-    interests: ['Fashion', 'Modeling', 'Travel'], distance: 4.8, isOnline: true,
-    lastSeen: DateTime.now(), isVerified: false, location: 'Bangalore', tags: ['Creative'],
-  ),
 ]);
 
 class FriendsPage extends ConsumerStatefulWidget {
@@ -136,85 +89,141 @@ class FriendsPage extends ConsumerStatefulWidget {
   ConsumerState<FriendsPage> createState() => _FriendsPageState();
 }
 
-class _FriendsPageState extends ConsumerState<FriendsPage> with SingleTickerProviderStateMixin {
-  late TabController _tabController;
-
-  @override
-  void initState() {
-    super.initState();
-    _tabController = TabController(length: 2, vsync: this);
-  }
-
-  @override
-  void dispose() {
-    _tabController.dispose();
-    super.dispose();
-  }
+class _FriendsPageState extends ConsumerState<FriendsPage> {
+  String _selectedView = 'Liked You'; // Default view
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        title: const Text(
-          'Friends',
-          style: TextStyle(
-            fontSize: 22,
-            fontWeight: FontWeight.bold,
-            color: Colors.black87,
-          ),
-        ),
+    return WillPopScope(
+      onWillPop: () async {
+        // Navigate to NearbyPage (home) when back button is pressed
+        ref.read(currentTabIndexProvider.notifier).state = 0;
+        return false; // Prevent default back behavior
+      },
+      child: Scaffold(
         backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
-        elevation: 0,
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(40),
-          child: TabBar(
-            controller: _tabController,
-            indicatorColor: const Color(0xFFFF6B8B),
-            indicatorWeight: 3,
-            indicatorSize: TabBarIndicatorSize.tab,
-            labelColor: const Color(0xFFFF6B8B),
-            unselectedLabelColor: Colors.grey,
-            labelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
-            unselectedLabelStyle: const TextStyle(fontSize: 12),
-            tabs: const [
-              Tab(
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.favorite, size: 16),
-                    SizedBox(width: 4),
-                    Text('Liked You'),
-                  ],
-                ),
-              ),
-              Tab(
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.online_prediction, size: 16),
-                    SizedBox(width: 4),
-                    Text('Online'),
-                  ],
-                ),
-              ),
-            ],
+        appBar: AppBar(
+          title: const Text(
+            'Friends',
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+              color: Colors.black87,
+            ),
           ),
+          backgroundColor: Colors.white,
+          foregroundColor: Colors.black,
+          elevation: 0,
+          centerTitle: false,
+          automaticallyImplyLeading: false, // Remove back button
+          actions: [
+            Container(
+              margin: const EdgeInsets.only(right: 16),
+              decoration: BoxDecoration(
+                color: Colors.grey[100],
+                borderRadius: BorderRadius.circular(25),
+                border: Border.all(color: Colors.grey[300]!),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Liked You Toggle
+                  GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        _selectedView = 'Liked You';
+                      });
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: _selectedView == 'Liked You'
+                            ? const Color(0xFFFF6B8B)
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(25),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.favorite,
+                            size: 16,
+                            color: _selectedView == 'Liked You'
+                                ? Colors.white
+                                : Colors.grey[600],
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            'Liked You',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: _selectedView == 'Liked You'
+                                  ? Colors.white
+                                  : Colors.grey[600],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  // Online Toggle
+                  GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        _selectedView = 'Online';
+                      });
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: _selectedView == 'Online'
+                            ? const Color(0xFFFF6B8B)
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(25),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.online_prediction,
+                            size: 16,
+                            color: _selectedView == 'Online'
+                                ? Colors.white
+                                : Colors.grey[600],
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            'Online',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: _selectedView == 'Online'
+                                  ? Colors.white
+                                  : Colors.grey[600],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
-      ),
-      body: TabBarView(
-        controller: _tabController,
-        children: [
-          _LikedYouTab(),
-          _TrendyOnlineTab(),
-        ],
+        body: _selectedView == 'Liked You'
+            ? const _LikedYouTab()
+            : _TrendyOnlineTab(),
       ),
     );
   }
 }
 
 class _LikedYouTab extends ConsumerWidget {
+  const _LikedYouTab();
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final usersWhoLikedMe = ref.watch(usersWhoLikedMeProvider);
@@ -223,19 +232,29 @@ class _LikedYouTab extends ConsumerWidget {
       return _buildEmptyState();
     }
 
-    return GridView.builder(
-      padding: const EdgeInsets.all(4),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: 4,
-        mainAxisSpacing: 4,
-        childAspectRatio: 0.95, // Optimized for 6 profiles
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: _buildCompactGrid(usersWhoLikedMe),
+          ),
+        ],
       ),
-      itemCount: usersWhoLikedMe.length,
-      itemBuilder: (context, index) {
-        final user = usersWhoLikedMe[index];
-        return _LikedUserCard(user: user);
-      },
+    );
+  }
+
+  Widget _buildCompactGrid(List<UserProfile> users) {
+    return GridView.builder(
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2, // 2 columns per row
+        crossAxisSpacing: 8,
+        mainAxisSpacing: 8,
+        childAspectRatio: 0.85, // Slightly taller for better proportions
+      ),
+      itemCount: users.length,
+      itemBuilder: (context, index) => _CompactLikedUserCard(user: users[index]),
     );
   }
 
@@ -289,178 +308,219 @@ class _LikedYouTab extends ConsumerWidget {
   }
 }
 
-class _LikedUserCard extends ConsumerWidget {
+class _CompactLikedUserCard extends ConsumerWidget {
   final UserProfile user;
 
-  const _LikedUserCard({required this.user});
+  const _CompactLikedUserCard({
+    required this.user,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
-            blurRadius: 3,
-            offset: const Offset(0, 1),
-          ),
-        ],
-      ),
-      child: Column(
-        children: [
-          // Profile image
-          Stack(
-            children: [
-              Container(
+    return GestureDetector(
+      onTap: () => _openUserProfile(context, user),
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.grey.withOpacity(0.15),
+              blurRadius: 6,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Stack(
+          children: [
+            // Profile image - Optimized size
+            ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: Container(
                 width: double.infinity,
-                height: 115,
+                height: double.infinity,
                 decoration: BoxDecoration(
-                  borderRadius: const BorderRadius.only(
-                    topLeft: Radius.circular(8),
-                    topRight: Radius.circular(8),
-                  ),
                   image: DecorationImage(
                     image: NetworkImage(user.photos.first),
                     fit: BoxFit.cover,
                   ),
                 ),
               ),
-              if (user.isOnline)
-                Positioned(
-                  top: 6,
-                  right: 6,
-                  child: Container(
-                    width: 8,
-                    height: 8,
-                    decoration: const BoxDecoration(
-                      color: Colors.green,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black26,
-                          blurRadius: 1,
-                        ),
-                      ],
-                    ),
+            ),
+
+            // Gradient overlay for text readability - Extended to cover action buttons area
+            Positioned(
+              bottom: 0,
+              left: 0,
+              right: 0,
+              child: Container(
+                height: 80, // Increased to cover text + action buttons
+                decoration: BoxDecoration(
+                  borderRadius: const BorderRadius.only(
+                    bottomLeft: Radius.circular(14),
+                    bottomRight: Radius.circular(14),
+                  ),
+                  gradient: LinearGradient(
+                    begin: Alignment.bottomCenter,
+                    end: Alignment.topCenter,
+                    colors: [
+                      Colors.black.withOpacity(0.9), // Darker at bottom
+                      Colors.black.withOpacity(0.6), // Medium opacity
+                      Colors.transparent,
+                    ],
+                    stops: [0.0, 0.5, 1.0],
                   ),
                 ),
-            ],
-          ),
+              ),
+            ),
 
-          // User info - directly under image
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Name and distance row
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        user.name,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black87,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    const SizedBox(width: 2),
-                    if (user.isVerified)
-                      const Icon(Icons.verified, color: Colors.blue, size: 10),
-                    Text(
-                      '${user.distance}km',
-                      style: TextStyle(
-                        color: Colors.grey[600],
-                        fontSize: 9,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
-
-                // Age and location
-                const SizedBox(height: 1),
-                Text(
-                  '${user.age} yrs • ${user.location}',
-                  style: TextStyle(
-                    color: Colors.grey[600],
-                    fontSize: 9,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-
-                // Bio - single line only
-                if (user.bio != null && user.bio!.isNotEmpty)
-                  Column(
+            // User info at bottom - Above action buttons
+            Positioned(
+              left: 8,
+              bottom: 40, // Positioned above action buttons
+              right: 8,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Name and age - Single line
+                  Row(
                     children: [
-                      const SizedBox(height: 1),
-                      Text(
-                        user.bio!,
-                        style: TextStyle(
-                          color: Colors.grey[700],
-                          fontSize: 8,
-                          height: 1.1,
+                      Expanded(
+                        child: Text(
+                          '${user.name.split(' ')[0]}, ${user.age}', // Show only first name
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                      ),
+                      if (user.isVerified)
+                        const Icon(Icons.verified,
+                            color: Colors.blue, size: 12),
+                    ],
+                  ),
+
+                  const SizedBox(height: 2),
+
+                  // Profession - Single line
+                  Text(
+                    _getCompactUserProfession(user),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w500,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+
+                  // Location - Single line
+                  const SizedBox(height: 2),
+                  Row(
+                    children: [
+                      const Icon(Icons.location_on,
+                          size: 8, color: Colors.white70),
+                      const SizedBox(width: 2),
+                      Expanded(
+                        child: Text(
+                          _getCompactLocation(user),
+                          style: const TextStyle(
+                            color: Colors.white70,
+                            fontSize: 9,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ],
                   ),
-              ],
+                ],
+              ),
             ),
-          ),
 
-          // Action buttons - directly under user info
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6),
-            child: Row(
-              children: [
-                // Chat button
-                Expanded(
-                  child: Container(
-                    height: 24,
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFFFF6B8B), Color(0xFFFF8E53)],
-                      ),
-                      borderRadius: BorderRadius.circular(5),
-                    ),
-                    child: IconButton(
-                      onPressed: () => _startChat(context, ref, user),
-                      icon: const Icon(Icons.chat_bubble_outline, color: Colors.white, size: 12),
-                      padding: EdgeInsets.zero,
-                    ),
+            // Message and Cancel buttons - Positioned at bottom center
+            Positioned(
+              bottom: 8, // At the very bottom
+              left: 0,
+              right: 0,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center, // Center horizontally
+                children: [
+                  // Cancel button - Left side
+                  _SmallCircleActionButton(
+                    icon: Icons.close,
+                    iconColor: Colors.black,
+                    backgroundColor: Colors.white,
+                    onTap: () => _removeUser(context, ref, user),
                   ),
-                ),
-                const SizedBox(width: 4),
 
-                // Remove button
-                Container(
-                  width: 24,
-                  height: 24,
-                  decoration: BoxDecoration(
-                    color: Colors.grey[50],
-                    borderRadius: BorderRadius.circular(5),
-                    border: Border.all(color: Colors.grey[300]!),
+                  const SizedBox(width: 16), // Space between buttons
+
+                  // Message button - Right side
+                  _SmallCircleActionButton(
+                    icon: Icons.chat_bubble_outline,
+                    iconColor: Colors.white,
+                    backgroundColor: const Color(0xFFFF6B8B),
+                    onTap: () => _startChat(context, ref, user),
                   ),
-                  child: IconButton(
-                    onPressed: () => _removeUser(context, ref, user),
-                    icon: const Icon(Icons.close, color: Colors.grey, size: 12),
-                    padding: EdgeInsets.zero,
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: 4), // Small bottom margin for the card
-        ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _getCompactUserProfession(UserProfile user) {
+    final bio = user.bio ?? '';
+    if (bio.toLowerCase().contains('software') || bio.toLowerCase().contains('developer')) {
+      return 'Developer';
+    } else if (bio.toLowerCase().contains('fitness') || bio.toLowerCase().contains('coach')) {
+      return 'Fitness Coach';
+    } else if (bio.toLowerCase().contains('graphic') || bio.toLowerCase().contains('designer')) {
+      return 'Designer';
+    } else if (bio.toLowerCase().contains('photographer') || bio.toLowerCase().contains('blogger')) {
+      return 'Photographer';
+    } else if (bio.toLowerCase().contains('mba') || bio.toLowerCase().contains('marketing')) {
+      return 'Marketing';
+    } else if (bio.toLowerCase().contains('student')) {
+      return 'Student';
+    } else if (bio.toLowerCase().contains('nutrition') || bio.toLowerCase().contains('expert')) {
+      return 'Nutrition';
+    } else if (bio.toLowerCase().contains('yoga') || bio.toLowerCase().contains('wellness')) {
+      return 'Wellness';
+    } else if (bio.toLowerCase().contains('doctor') || bio.toLowerCase().contains('medical')) {
+      return 'Medical';
+    } else if (bio.toLowerCase().contains('teacher') || bio.toLowerCase().contains('education')) {
+      return 'Teacher';
+    } else {
+      return 'Professional';
+    }
+  }
+
+  String _getCompactLocation(UserProfile user) {
+    if (user.location?.isNotEmpty == true) {
+      final location = user.location!;
+      if (location.contains(',')) {
+        return location.split(',')[0];
+      }
+      return location;
+    }
+    return '${user.distance}km';
+  }
+
+  void _openUserProfile(BuildContext context, UserProfile user) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => UserProfilePage(
+          user: user,
+          isFromLikedYouTab: true,
+        ),
       ),
     );
   }
@@ -508,6 +568,47 @@ class _LikedUserCard extends ConsumerWidget {
   }
 }
 
+class _SmallCircleActionButton extends StatelessWidget {
+  final IconData icon;
+  final Color iconColor;
+  final Color backgroundColor;
+  final VoidCallback onTap;
+
+  const _SmallCircleActionButton({
+    required this.icon,
+    required this.iconColor,
+    required this.backgroundColor,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 32, // Slightly larger for better touch target
+        height: 32, // Slightly larger for better touch target
+        decoration: BoxDecoration(
+          color: backgroundColor,
+          shape: BoxShape.circle,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.3),
+              blurRadius: 4,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Icon(
+          icon,
+          color: iconColor,
+          size: 16, // Slightly larger for visibility
+        ),
+      ),
+    );
+  }
+}
+
 class _TrendyOnlineTab extends ConsumerStatefulWidget {
   @override
   ConsumerState<_TrendyOnlineTab> createState() => _TrendyOnlineTabState();
@@ -515,192 +616,216 @@ class _TrendyOnlineTab extends ConsumerStatefulWidget {
 
 class _TrendyOnlineTabState extends ConsumerState<_TrendyOnlineTab> {
   final TextEditingController _searchController = TextEditingController();
-  String _selectedInterest = 'All';
+  String _selectedCategory = 'All';
 
-  final List<String> _interests = [
-    'All', 'Music', 'Sports', 'Travel', 'Gaming', 'Art', 'Food', 'Fitness'
+  final List<String> _categories = [
+    'All',
+    'Echo Clusters',
+    'AI Sparks',
+    'Digital Nomads',
+    'Tech Explorers'
   ];
 
   final List<OnlineUser> _onlineUsers = [
     OnlineUser(
-      name: 'Aisa',
-      age: 24,
-      location: 'Indore',
-      status: 'Single',
+      name: 'Kira',
+      age: 28,
+      location: 'Neuro City',
+      status: 'Drawing neural architectures',
       photo: 'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=400',
       isOnline: true,
-      interests: ['Music', 'Travel'],
+      interests: ['AI', 'Art', 'Neuroscience'],
+      category: 'Echo Clusters',
     ),
     OnlineUser(
-      name: 'Rehana',
-      age: 23,
-      location: 'Bangalore',
-      status: 'Single',
-      photo: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400',
-      isOnline: true,
-      interests: ['Sports', 'Fitness'],
-    ),
-    OnlineUser(
-      name: 'Ayesha',
-      age: 27,
-      location: 'Ahmedabad',
-      status: 'Divorced',
-      photo: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=400',
-      isOnline: true,
-      interests: ['Travel', 'Food'],
-    ),
-    OnlineUser(
-      name: 'Jiya',
-      age: 28,
-      location: 'Surat',
-      status: 'Working as Others',
-      photo: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400',
-      isOnline: true,
-      interests: ['Art', 'Music'],
-    ),
-    OnlineUser(
-      name: 'Indira Das',
-      age: 21,
-      location: 'Kolkata',
-      status: 'Student',
+      name: 'Leo',
+      age: 25,
+      location: 'Digital Hub',
+      status: 'Coding quantum algorithms',
       photo: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400',
       isOnline: true,
-      interests: ['Gaming', 'Music'],
+      interests: ['Quantum Computing', 'Physics', 'Startups'],
+      category: 'Tech Pioneers',
     ),
     OnlineUser(
-      name: 'Nidhi',
-      age: 35,
-      location: 'Gurugram',
-      status: 'Working as IT / Software Professional',
-      photo: 'https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?w=400',
-      isOnline: true,
-      interests: ['Tech', 'Sports'],
-    ),
-    OnlineUser(
-      name: 'Afrin',
-      age: 24,
-      location: 'Ranchi',
-      status: '',
-      photo: 'https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=400',
-      isOnline: true,
-      interests: ['Travel', 'Food'],
-    ),
-    OnlineUser(
-      name: 'Priya',
-      age: 24,
-      location: 'Guwahati',
-      status: 'Married',
-      photo: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400',
-      isOnline: true,
-      interests: ['Music', 'Art'],
-    ),
-    OnlineUser(
-      name: 'Sneha',
-      age: 26,
-      location: 'Pune',
-      status: 'Software Developer',
-      photo: 'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=400',
-      isOnline: true,
-      interests: ['Coding', 'Gaming'],
-    ),
-    OnlineUser(
-      name: 'Kavya',
-      age: 22,
-      location: 'Mumbai',
-      status: 'Model',
-      photo: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400',
-      isOnline: true,
-      interests: ['Fashion', 'Art'],
-    ),
-    OnlineUser(
-      name: 'Ritu',
-      age: 25,
-      location: 'Chandigarh',
-      status: 'Doctor',
-      photo: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=400',
-      isOnline: true,
-      interests: ['Medicine', 'Dance'],
-    ),
-    OnlineUser(
-      name: 'Mona',
-      age: 29,
-      location: 'Nagpur',
-      status: 'Teacher',
-      photo: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400',
-      isOnline: true,
-      interests: ['Education', 'Reading'],
-    ),
-    OnlineUser(
-      name: 'Sunita',
-      age: 31,
-      location: 'Bhopal',
-      status: 'Entrepreneur',
-      photo: 'https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?w=400',
-      isOnline: true,
-      interests: ['Business', 'Travel'],
-    ),
-    OnlineUser(
-      name: 'Poonam',
-      age: 20,
-      location: 'Patna',
-      status: 'College Student',
-      photo: 'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=400',
-      isOnline: true,
-      interests: ['Study', 'Music'],
-    ),
-    OnlineUser(
-      name: 'Anjali',
+      name: 'Maya',
       age: 27,
-      location: 'Coimbatore',
-      status: 'Architect',
-      photo: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400',
-      isOnline: true,
-      interests: ['Design', 'Art'],
-    ),
-    OnlineUser(
-      name: 'Bhavna',
-      age: 33,
-      location: 'Vadodara',
-      status: 'Marketing Manager',
+      location: 'Eco Valley',
+      status: 'Planting urban forests',
       photo: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=400',
       isOnline: true,
-      interests: ['Marketing', 'Shopping'],
+      interests: ['Sustainability', 'Gardening', 'Yoga'],
+      category: 'Green Warriors',
     ),
     OnlineUser(
-      name: 'Chandni',
-      age: 19,
-      location: 'Kanpur',
-      status: 'Fashion Student',
-      photo: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400',
+      name: 'Alex',
+      age: 29,
+      location: 'Music District',
+      status: 'Producing electronic symphony',
+      photo: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400',
       isOnline: true,
-      interests: ['Fashion', 'Makeup'],
+      interests: ['Music Production', 'DJing', 'Sound Design'],
+      category: 'Sonic Creators',
     ),
     OnlineUser(
-      name: 'Deepika',
-      age: 28,
-      location: 'Visakhapatnam',
-      status: 'Yoga Instructor',
-      photo: 'https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?w=400',
-      isOnline: true,
-      interests: ['Yoga', 'Meditation'],
-    ),
-    OnlineUser(
-      name: 'Esha',
+      name: 'Zara',
       age: 24,
-      location: 'Thane',
-      status: 'Graphic Designer',
-      photo: 'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=400',
-      isOnline: true,
-      interests: ['Design', 'Photography'],
-    ),
-    OnlineUser(
-      name: 'Fatima',
-      age: 26,
-      location: 'Ludhiana',
-      status: 'Business Owner',
+      location: 'Fashion Quarter',
+      status: 'Designing sustainable fashion',
       photo: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400',
       isOnline: true,
-      interests: ['Business', 'Travel'],
+      interests: ['Fashion Design', 'Ethical Fashion', 'Photography'],
+      category: 'Style Innovators',
+    ),
+    OnlineUser(
+      name: 'Rio',
+      age: 26,
+      location: 'Adventure Peak',
+      status: 'Planning mountain expedition',
+      photo: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400',
+      isOnline: true,
+      interests: ['Rock Climbing', 'Hiking', 'Photography'],
+      category: 'Outdoor Explorers',
+    ),
+    OnlineUser(
+      name: 'Luna',
+      age: 30,
+      location: 'Cosmic Observatory',
+      status: 'Observing distant galaxies',
+      photo: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=400',
+      isOnline: true,
+      interests: ['Astronomy', 'Astrophotography', 'Physics'],
+      category: 'Space Enthusiasts',
+    ),
+    OnlineUser(
+      name: 'Kai',
+      age: 23,
+      location: 'Startup Alley',
+      status: 'Building the next unicorn',
+      photo: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400',
+      isOnline: true,
+      interests: ['Entrepreneurship', 'Fintech', 'Blockchain'],
+      category: 'Future Leaders',
+    ),
+    OnlineUser(
+      name: 'Sofia',
+      age: 31,
+      location: 'Medical Center',
+      status: 'Researching new therapies',
+      photo: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400',
+      isOnline: true,
+      interests: ['Medical Research', 'Biohacking', 'Wellness'],
+      category: 'Health Pioneers',
+    ),
+    OnlineUser(
+      name: 'Rohan',
+      age: 28,
+      location: 'Gaming Arena',
+      status: 'Streaming live gameplay',
+      photo: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400',
+      isOnline: true,
+      interests: ['Gaming', 'Streaming', 'Game Development'],
+      category: 'Digital Entertainers',
+    ),
+    OnlineUser(
+      name: 'Chloe',
+      age: 25,
+      location: 'Art District',
+      status: 'Creating digital art',
+      photo: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=400',
+      isOnline: true,
+      interests: ['Digital Art', 'NFTs', 'Animation'],
+      category: 'Creative Visionaries',
+    ),
+    OnlineUser(
+      name: 'Max',
+      age: 29,
+      location: 'Sports Complex',
+      status: 'Training for marathon',
+      photo: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400',
+      isOnline: true,
+      interests: ['Marathon Running', 'Nutrition', 'Fitness'],
+      category: 'Athletic Achievers',
+    ),
+    OnlineUser(
+      name: 'Aria',
+      age: 26,
+      location: 'Literature Lane',
+      status: 'Writing sci-fi novel',
+      photo: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400',
+      isOnline: true,
+      interests: ['Writing', 'Reading', 'Philosophy'],
+      category: 'Literary Minds',
+    ),
+    OnlineUser(
+      name: 'Ethan',
+      age: 27,
+      location: 'Robotics Lab',
+      status: 'Programming humanoid robots',
+      photo: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400',
+      isOnline: true,
+      interests: ['Robotics', 'AI Ethics', '3D Printing'],
+      category: 'Tech Innovators',
+    ),
+    OnlineUser(
+      name: 'Ivy',
+      age: 24,
+      location: 'Culinary Square',
+      status: 'Experimenting with fusion cuisine',
+      photo: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=400',
+      isOnline: true,
+      interests: ['Cooking', 'Food Photography', 'Mixology'],
+      category: 'Food Artists',
+    ),
+    OnlineUser(
+      name: 'Noah',
+      age: 30,
+      location: 'Film Studio',
+      status: 'Directing short film',
+      photo: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400',
+      isOnline: true,
+      interests: ['Film Making', 'Cinematography', 'Screenwriting'],
+      category: 'Storytellers',
+    ),
+    OnlineUser(
+      name: 'Zoe',
+      age: 25,
+      location: 'Wellness Center',
+      status: 'Teaching meditation class',
+      photo: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400',
+      isOnline: true,
+      interests: ['Meditation', 'Mindfulness', 'Yoga'],
+      category: 'Wellness Guides',
+    ),
+    OnlineUser(
+      name: 'Milo',
+      age: 28,
+      location: 'Photography Studio',
+      status: 'Editing wildlife shots',
+      photo: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400',
+      isOnline: true,
+      interests: ['Wildlife Photography', 'Conservation', 'Travel'],
+      category: 'Visual Storytellers',
+    ),
+    OnlineUser(
+      name: 'Lily',
+      age: 26,
+      location: 'Language Institute',
+      status: 'Learning 5th language',
+      photo: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=400',
+      isOnline: true,
+      interests: ['Languages', 'Cultural Exchange', 'Translation'],
+      category: 'Global Citizens',
+    ),
+    OnlineUser(
+      name: 'Finn',
+      age: 29,
+      location: 'Finance District',
+      status: 'Analyzing market trends',
+      photo: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400',
+      isOnline: true,
+      interests: ['Investment', 'Cryptocurrency', 'Economics'],
+      category: 'Finance Wizards',
     ),
   ];
 
@@ -712,14 +837,13 @@ class _TrendyOnlineTabState extends ConsumerState<_TrendyOnlineTab> {
       filtered = filtered.where((user) =>
       user.name.toLowerCase().contains(searchText) ||
           user.location.toLowerCase().contains(searchText) ||
-          user.status.toLowerCase().contains(searchText)
+          user.status.toLowerCase().contains(searchText) ||
+          user.interests.any((interest) => interest.toLowerCase().contains(searchText))
       ).toList();
     }
 
-    if (_selectedInterest != 'All') {
-      filtered = filtered.where((user) =>
-          user.interests.contains(_selectedInterest)
-      ).toList();
+    if (_selectedCategory != 'All') {
+      filtered = filtered.where((user) => user.category == _selectedCategory).toList();
     }
 
     return filtered;
@@ -731,21 +855,21 @@ class _TrendyOnlineTabState extends ConsumerState<_TrendyOnlineTab> {
 
     return Column(
       children: [
+        // Search Bar
         Container(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(16),
           color: Colors.grey[50],
           child: Column(
             children: [
               Container(
-                height: 40,
+                height: 44,
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: Colors.grey[300]!),
+                  borderRadius: BorderRadius.circular(22),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.05),
-                      blurRadius: 4,
+                      color: Colors.black.withOpacity(0.1),
+                      blurRadius: 8,
                       offset: const Offset(0, 2),
                     ),
                   ],
@@ -753,80 +877,105 @@ class _TrendyOnlineTabState extends ConsumerState<_TrendyOnlineTab> {
                 child: TextField(
                   controller: _searchController,
                   decoration: InputDecoration(
-                    hintText: 'Search people...',
-                    hintStyle: const TextStyle(color: Colors.grey, fontSize: 12),
-                    prefixIcon: const Icon(Icons.search, color: Color(0xFFFF6B8B), size: 18),
+                    hintText: 'Search nexus users...',
+                    hintStyle: TextStyle(
+                      color: Colors.grey.shade500,
+                      fontSize: 14,
+                    ),
+                    prefixIcon: Icon(
+                      Icons.search,
+                      color: Colors.deepPurple.shade400,
+                      size: 20,
+                    ),
                     border: InputBorder.none,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16),
                   ),
                   onChanged: (value) => setState(() {}),
-                ),
-              ),
-              const SizedBox(height: 8),
-              SizedBox(
-                height: 32,
-                child: ListView.builder(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: _interests.length,
-                  itemBuilder: (context, index) {
-                    final interest = _interests[index];
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 6),
-                      child: GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            _selectedInterest = interest;
-                          });
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: _selectedInterest == interest
-                                ? const Color(0xFFFF6B8B)
-                                : Colors.white,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(
-                              color: _selectedInterest == interest
-                                  ? const Color(0xFFFF6B8B)
-                                  : Colors.grey[300]!,
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.05),
-                                blurRadius: 3,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          child: Text(
-                            interest,
-                            style: TextStyle(
-                              color: _selectedInterest == interest
-                                  ? Colors.white
-                                  : Colors.grey[700],
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ),
-                    );
-                  },
                 ),
               ),
             ],
           ),
         ),
 
+        // Filters
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          color: Colors.grey[50],
+          child: SizedBox(
+            height: 36,
+            child: ListView.builder(
+              scrollDirection: Axis.horizontal,
+              itemCount: _categories.length,
+              itemBuilder: (context, index) {
+                final category = _categories[index];
+                return Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        _selectedCategory = category;
+                      });
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      decoration: BoxDecoration(
+                        gradient: _selectedCategory == category
+                            ? LinearGradient(
+                          colors: [
+                            Colors.deepPurple.shade400,
+                            Colors.blue.shade400,
+                          ],
+                        )
+                            : null,
+                        color: _selectedCategory == category
+                            ? null
+                            : Colors.white,
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(
+                          color: _selectedCategory == category
+                              ? Colors.transparent
+                              : Colors.grey.shade300,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.05),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: Text(
+                        category,
+                        style: TextStyle(
+                          color: _selectedCategory == category
+                              ? Colors.white
+                              : Colors.grey.shade700,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+
+        // Users List - Compact version
         Expanded(
           child: filteredUsers.isEmpty
               ? _buildEmptyState()
               : ListView.builder(
-            padding: const EdgeInsets.only(top: 4),
+            padding: const EdgeInsets.all(12),
             itemCount: filteredUsers.length,
             itemBuilder: (context, index) {
               final user = filteredUsers[index];
-              return _TrendyUserListItem(user: user);
+              return _CompactConnectionCard(
+                user: user,
+                onUserTap: () => _openUserProfile(context, user),
+                onChatTap: () => _startChat(context, user),
+              );
             },
           ),
         ),
@@ -840,188 +989,72 @@ class _TrendyOnlineTabState extends ConsumerState<_TrendyOnlineTab> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Container(
-            width: 70,
-            height: 70,
+            width: 80,
+            height: 80,
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFFFF6B8B), Color(0xFFFF8E53)],
+              gradient: LinearGradient(
+                colors: [
+                  Colors.deepPurple.shade400,
+                  Colors.blue.shade400,
+                ],
               ),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(20),
             ),
             child: const Icon(
-              Icons.people_outline,
-              size: 32,
+              Icons.people_alt_outlined,
+              size: 36,
               color: Colors.white,
             ),
           ),
-          const SizedBox(height: 12),
-          const Text(
-            'No users found',
+          const SizedBox(height: 16),
+          Text(
+            'No connections found',
             style: TextStyle(
-              fontSize: 14,
+              fontSize: 16,
               fontWeight: FontWeight.bold,
-              color: Colors.grey,
+              color: Colors.grey.shade600,
             ),
           ),
-          const SizedBox(height: 6),
-          const Text(
-            'Try different filters or search terms',
+          const SizedBox(height: 8),
+          Text(
+            'Try different categories or search terms',
             style: TextStyle(
-              color: Colors.grey,
-              fontSize: 11,
+              color: Colors.grey.shade500,
+              fontSize: 12,
             ),
           ),
         ],
       ),
     );
   }
-}
 
-class OnlineUser {
-  final String name;
-  final int age;
-  final String location;
-  final String status;
-  final String photo;
-  final bool isOnline;
-  final List<String> interests;
+  void _openUserProfile(BuildContext context, OnlineUser onlineUser) {
+    final userProfile = UserProfile(
+      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      name: onlineUser.name,
+      age: onlineUser.age,
+      bio: onlineUser.status,
+      photos: [onlineUser.photo],
+      interests: onlineUser.interests,
+      distance: 0.0,
+      isOnline: onlineUser.isOnline,
+      lastSeen: DateTime.now(),
+      isVerified: false,
+      location: onlineUser.location,
+      tags: onlineUser.interests.take(2).toList(),
+      profession: onlineUser.category,
+      company: '',
+      education: '',
+      isFavourite: false,
+      isBlocked: false,
+    );
 
-  OnlineUser({
-    required this.name,
-    required this.age,
-    required this.location,
-    required this.status,
-    required this.photo,
-    required this.isOnline,
-    required this.interests,
-  });
-}
-
-class _TrendyUserListItem extends ConsumerWidget {
-  final OnlineUser user;
-
-  const _TrendyUserListItem({required this.user});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Row(
-          children: [
-            Stack(
-              children: [
-                Container(
-                  width: 54,
-                  height: 54,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    image: DecorationImage(
-                      image: NetworkImage(user.photo),
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                ),
-                if (user.isOnline)
-                  Positioned(
-                    right: 0,
-                    bottom: 0,
-                    child: Container(
-                      width: 12,
-                      height: 12,
-                      decoration: const BoxDecoration(
-                        color: Colors.green,
-                        shape: BoxShape.circle,
-                        border: Border.fromBorderSide(
-                          BorderSide(color: Colors.white, width: 1.5),
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-
-            const SizedBox(width: 12),
-
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    user.name,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black87,
-                    ),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    '${user.age}, ${user.location}',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: Colors.grey,
-                    ),
-                  ),
-                  if (user.status.isNotEmpty) ...[
-                    const SizedBox(height: 2),
-                    Text(
-                      user.status,
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: Colors.grey,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ],
-              ),
-            ),
-
-            GestureDetector(
-              onTap: () => _startChat(context, user),
-              child: Container(
-                height: 32,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFFFF6B8B), Color(0xFFFF8E53)],
-                  ),
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFFFF6B8B).withOpacity(0.3),
-                      blurRadius: 4,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: const Center(
-                  child: Text(
-                    'Chattrix',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => UserProfilePage(
+          user: userProfile,
+          isFromLikedYouTab: false,
         ),
       ),
     );
@@ -1040,7 +1073,12 @@ class _TrendyUserListItem extends ConsumerWidget {
       lastSeen: DateTime.now(),
       isVerified: false,
       location: onlineUser.location,
-      tags: [],
+      tags: onlineUser.interests.take(2).toList(),
+      profession: onlineUser.category,
+      company: '',
+      education: '',
+      isFavourite: false,
+      isBlocked: false,
     );
 
     Navigator.push(
@@ -1050,4 +1088,203 @@ class _TrendyUserListItem extends ConsumerWidget {
       ),
     );
   }
+}
+
+class _CompactConnectionCard extends StatelessWidget {
+  final OnlineUser user;
+  final VoidCallback onUserTap;
+  final VoidCallback onChatTap;
+
+  const _CompactConnectionCard({
+    required this.user,
+    required this.onUserTap,
+    required this.onChatTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 4,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          children: [
+            // User Avatar with Online Indicator - Smaller size
+            GestureDetector(
+              onTap: onUserTap,
+              child: Stack(
+                children: [
+                  Container(
+                    width: 50, // Reduced from 70 to 50
+                    height: 50, // Reduced from 70 to 50
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      image: DecorationImage(
+                        image: NetworkImage(user.photo),
+                        fit: BoxFit.cover,
+                      ),
+                      border: Border.all(
+                        color: Colors.deepPurple.shade100,
+                        width: 1.5,
+                      ),
+                    ),
+                  ),
+                  if (user.isOnline)
+                    Positioned(
+                      right: 1,
+                      bottom: 1,
+                      child: Container(
+                        width: 12, // Smaller online indicator
+                        height: 12, // Smaller online indicator
+                        decoration: BoxDecoration(
+                          color: Colors.green,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: Colors.white,
+                            width: 1.5,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+
+            const SizedBox(width: 12), // Reduced spacing
+
+            // User Info - Compact version
+            Expanded(
+              child: GestureDetector(
+                onTap: onUserTap,
+                behavior: HitTestBehavior.opaque,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Text(
+                          user.name,
+                          style: const TextStyle(
+                            fontSize: 14, // Smaller font
+                            fontWeight: FontWeight.bold,
+                            color: Colors.black87,
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          '${user.age}',
+                          style: TextStyle(
+                            fontSize: 12, // Smaller font
+                            color: Colors.grey.shade600,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 2), // Reduced spacing
+                    Text(
+                      user.status,
+                      style: TextStyle(
+                        fontSize: 11, // Smaller font
+                        color: Colors.grey.shade700,
+                        height: 1.2,
+                      ),
+                      maxLines: 1, // Single line to save space
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 4), // Reduced spacing
+                    Wrap(
+                      spacing: 4, // Tighter spacing
+                      children: user.interests.take(1).map((interest) { // Show only 1 interest
+                        return Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: Colors.deepPurple.shade50,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            interest,
+                            style: TextStyle(
+                              color: Colors.deepPurple.shade700,
+                              fontSize: 9, // Smaller font
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            const SizedBox(width: 8), // Reduced spacing
+
+            // Connect Button - Smaller chat icon
+            GestureDetector(
+              onTap: onChatTap,
+              child: Container(
+                width: 36, // Smaller button
+                height: 36, // Smaller button
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      Colors.deepPurple.shade400,
+                      Colors.blue.shade400,
+                    ],
+                  ),
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.deepPurple.shade300.withOpacity(0.3),
+                      blurRadius: 6,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: const Icon(
+                  Icons.chat_bubble_outline,
+                  color: Colors.white,
+                  size: 18, // Smaller icon
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class OnlineUser {
+  final String name;
+  final int age;
+  final String location;
+  final String status;
+  final String photo;
+  final bool isOnline;
+  final List<String> interests;
+  final String category;
+
+  OnlineUser({
+    required this.name,
+    required this.age,
+    required this.location,
+    required this.status,
+    required this.photo,
+    required this.isOnline,
+    required this.interests,
+    required this.category,
+  });
 }
